@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Birthdays // Age Distribution</title>
+  <style>
+    :root {
+      --bg: #f3f0e8;
+      --surface: #fbf9f4;
+      --ink: #222324;
+      --muted-ink: #5a5d5e;
+      --border: #222324;
+      --teal: #4c6d70;
+      --terracotta: #b85d48;
+      --ochre: #c89f55;
+      --slate: #74858a;
+      --shadow: 4px 4px 0px #222324;
+      --shadow-sm: 2px 2px 0px #222324;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border-radius: 0px;
+    }
+
+    body {
+      font-family: "Courier New", Courier, monospace;
+      background-color: var(--bg);
+      color: var(--ink);
+      padding: 2rem 1.25rem 4rem;
+      line-height: 1.5;
+      background-image:
+        linear-gradient(to right, rgba(34, 35, 36, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(34, 35, 36, 0.04) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    /* Header Block */
+    header {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+      margin-bottom: 1.75rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .brand-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 0.5rem;
+    }
+
+    .swatch {
+      width: 18px;
+      height: 8px;
+      border: 1.5px solid var(--border);
+    }
+
+    h1 {
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: var(--muted-ink);
+      margin-top: 0.35rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.5rem;
+    }
+
+    .file-label {
+      display: inline-block;
+      background: var(--ochre);
+      color: var(--ink);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      padding: 0.45rem 0.9rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+    }
+
+    .file-label:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .status {
+      font-size: 0.75rem;
+      color: var(--muted-ink);
+    }
+
+    /* Section Cards */
+    section {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    h2 {
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 1.05rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .meta {
+      font-size: 0.75rem;
+      color: var(--muted-ink);
+      text-transform: uppercase;
+    }
+
+    /* Bar Chart */
+    .chart-wrapper {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      height: 220px;
+      padding: 1.25rem 0.5rem 0;
+      border-bottom: 2px solid var(--border);
+      border-left: 2px solid var(--border);
+      overflow-x: auto;
+      background:
+        repeating-linear-gradient(
+          to top,
+          transparent 0px,
+          transparent 39px,
+          rgba(34, 35, 36, 0.08) 40px
+        );
+    }
+
+    .bar-col {
+      flex: 1 0 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+    }
+
+    .bar-value {
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .bar {
+      width: 100%;
+      max-width: 48px;
+      border: 2px solid var(--border);
+      border-bottom: none;
+      position: relative;
+    }
+
+    .bar:hover {
+      filter: brightness(0.92);
+    }
+
+    .bar-labels {
+      display: flex;
+      gap: 6px;
+      padding: 0.4rem 0.5rem 0;
+      overflow-x: auto;
+    }
+
+    .bar-label {
+      flex: 1 0 36px;
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--muted-ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* List Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    thead th {
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      text-align: left;
+      padding: 0.65rem 0.75rem;
+      background: var(--ink);
+      color: var(--surface);
+      border: 2px solid var(--border);
+    }
+
+    tbody td {
+      padding: 0.65rem 0.75rem;
+      border: 1.5px solid var(--border);
+    }
+
+    tbody tr:nth-child(even) {
+      background: rgba(34, 35, 36, 0.03);
+    }
+
+    .num-col {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      width: 90px;
+    }
+
+    .date-col {
+      width: 140px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .age-pill {
+      display: inline-block;
+      min-width: 34px;
+      text-align: center;
+      padding: 0.15rem 0.4rem;
+      font-weight: 700;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+    }
+
+    .empty-msg {
+      padding: 2rem;
+      text-align: center;
+      color: var(--muted-ink);
+      border: 1.5px dashed var(--border);
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        grid-template-columns: 1fr;
+      }
+      .controls {
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="brand-bar">
+          <span class="swatch" style="background: var(--terracotta);"></span>
+          <span class="swatch" style="background: var(--ochre);"></span>
+          <span class="swatch" style="background: var(--teal);"></span>
+        </div>
+        <h1>Birthday Registry</h1>
+        <p class="subtitle">Age distribution and directory sorted youngest &rarr; oldest</p>
+      </div>
+      <div class="controls">
+        <label class="file-label" for="jsonFile">Load birthdays.json</label>
+        <input type="file" id="jsonFile" accept=".json,application/json" />
+        <span class="status" id="statusText">Attempting auto-load...</span>
+      </div>
+    </header>
+
+    <section>
+      <div class="section-header">
+        <h2>01 / Age Distribution</h2>
+        <span class="meta" id="chartMeta">Low &rarr; High</span>
+      </div>
+      <div id="chartContainer">
+        <div class="empty-msg">Waiting for birthdays.json...</div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-header">
+        <h2>02 / Directory</h2>
+        <span class="meta" id="listMeta">0 Records</span>
+      </div>
+      <div id="listContainer">
+        <div class="empty-msg">No records loaded.</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const PALETTE = ["#4c6d70", "#b85d48", "#c89f55", "#74858a"];
+
+    // Supports keys like firstName/lastName/birthday or first_name/last_name/birthday
+    function normalizeEntry(entry) {
+      const first = entry.firstName ?? entry.first_name ?? entry.first ?? "";
+      const last = entry.lastName ?? entry.last_name ?? entry.last ?? "";
+      const rawDate = entry.birthday ?? entry.dob ?? entry.date ?? "";
+      const parsed = parseDate(rawDate);
+      if (!parsed) return null;
+
+      return {
+        first: String(first).trim(),
+        last: String(last).trim(),
+        fullName: `${first} ${last}`.trim(),
+        date: parsed,
+        age: calculateAge(parsed)
+      };
+    }
+
+    function parseDate(str) {
+      if (!str) return null;
+      // Handle YYYY-MM-DD safely without UTC offset shifting
+      const iso = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(str).trim());
+      if (iso) {
+        return new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
+      }
+      const d = new Date(str);
+      return isNaN(d.getTime()) ? null : d;
+    }
+
+    function calculateAge(birthDate) {
+      const today = new Date();
+      let age = today.getFullYear() - birthDate.getFullYear();
+      const monthDiff = today.getMonth() - birthDate.getMonth();
+      if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+        age--;
+      }
+      return age;
+    }
+
+    function formatShortDate(date) {
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      const yy = String(date.getFullYear()).slice(-2);
+      return `${m}/${d}/${yy}`;
+    }
+
+    function render(rawData, sourceLabel) {
+      const entries = (Array.isArray(rawData) ? rawData : [])
+        .map(normalizeEntry)
+        .filter(Boolean);
+
+      const statusText = document.getElementById("statusText");
+      const chartContainer = document.getElementById("chartContainer");
+      const listContainer = document.getElementById("listContainer");
+      const chartMeta = document.getElementById("chartMeta");
+      const listMeta = document.getElementById("listMeta");
+
+      if (entries.length === 0) {
+        statusText.textContent = "No valid entries found.";
+        chartContainer.innerHTML = `<div class="empty-msg">Could not parse valid birthday records.</div>`;
+        listContainer.innerHTML = `<div class="empty-msg">Expected JSON array with first/last name and birthday.</div>`;
+        return;
+      }
+
+      // Youngest to oldest = highest birth timestamp first (lowest age first)
+      entries.sort((a, b) => b.date.getTime() - a.date.getTime());
+
+      statusText.textContent = `Loaded: ${sourceLabel}`;
+      listMeta.textContent = `${entries.length} Record${entries.length === 1 ? "" : "s"}`;
+      chartMeta.textContent = `Min ${entries[0].age} — Max ${entries[entries.length - 1].age} yrs`;
+
+      // Build Bar Graph (sorted low to high)
+      const maxAge = Math.max(...entries.map(e => e.age), 1);
+      const barsHtml = entries
+        .map((person, i) => {
+          const pct = Math.max((person.age / maxAge) * 86, 4);
+          const color = PALETTE[i % PALETTE.length];
+          return `
+            <div class="bar-col" title="${person.fullName}: ${person.age} yrs (${formatShortDate(person.date)})">
+              <div class="bar-value">${person.age}</div>
+              <div class="bar" style="height: ${pct}%; background-color: ${color};"></div>
+            </div>
+          `;
+        })
+        .join("");
+
+      const labelsHtml = entries
+        .map(person => `<div class="bar-label" title="${person.fullName}">${person.first || person.last}</div>`)
+        .join("");
+
+      chartContainer.innerHTML = `
+        <div class="chart-wrapper">${barsHtml}</div>
+        <div class="bar-labels">${labelsHtml}</div>
+      `;
+
+      // Build List Table (youngest to oldest, 2-digit year)
+      const rowsHtml = entries
+        .map(person => `
+          <tr>
+            <td><strong>${escapeHtml(person.first)} ${escapeHtml(person.last)}</strong></td>
+            <td class="date-col">${formatShortDate(person.date)}</td>
+            <td class="num-col"><span class="age-pill">${person.age}</span></td>
+          </tr>
+        `)
+        .join("");
+
+      listContainer.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th class="date-col">Birthday</th>
+              <th class="num-col">Age</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    // Manual file picker fallback (for file:// protocol)
+    document.getElementById("jsonFile").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          render(data, file.name);
+        } catch (err) {
+          document.getElementById("statusText").textContent = "Invalid JSON file.";
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Auto-fetch birthdays.json when hosted over HTTP/HTTPS
+    fetch("birthdays.json")
+      .then(res => {
+        if (!res.ok) throw new Error("Not found");
+        return res.json();
+      })
+      .then(data => render(data, "birthdays.json"))
+      .catch(() => {
+        document.getElementById("statusText").textContent = "Use button to select birthdays.json";
+        document.getElementById("chartContainer").innerHTML =
+          `<div class="empty-msg">Auto-load unavailable (open via local server or click <strong>Load birthdays.json</strong> above).</div>`;
+      });
+  </script>
+</body>
+</html>
