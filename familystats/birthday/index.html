@@ -43,7 +43,6 @@
       margin: 0 auto;
     }
 
-    /* Header Block */
     header {
       background: var(--surface);
       border: 2px solid var(--border);
@@ -118,7 +117,6 @@
       color: var(--muted-ink);
     }
 
-    /* Section Cards */
     section {
       background: var(--surface);
       border: 2px solid var(--border);
@@ -150,7 +148,6 @@
       text-transform: uppercase;
     }
 
-    /* Bar Chart */
     .chart-wrapper {
       display: flex;
       align-items: flex-end;
@@ -189,7 +186,6 @@
       max-width: 48px;
       border: 2px solid var(--border);
       border-bottom: none;
-      position: relative;
     }
 
     .bar:hover {
@@ -213,7 +209,6 @@
       text-overflow: ellipsis;
     }
 
-    /* List Table */
     table {
       width: 100%;
       border-collapse: collapse;
@@ -291,7 +286,7 @@
           <span class="swatch" style="background: var(--teal);"></span>
         </div>
         <h1>Birthday Registry</h1>
-        <p class="subtitle">Age distribution and directory sorted youngest &rarr; oldest</p>
+        <p class="subtitle">First name + birth year required &middot; missing month/day defaults to Jan 1 for order</p>
       </div>
       <div class="controls">
         <label class="file-label" for="jsonFile">Load birthdays.json</label>
@@ -324,49 +319,86 @@
   <script>
     const PALETTE = ["#4c6d70", "#b85d48", "#c89f55", "#74858a"];
 
-    // Supports keys like firstName/lastName/birthday or first_name/last_name/birthday
-    function normalizeEntry(entry) {
-      const first = entry.firstName ?? entry.first_name ?? entry.first ?? "";
-      const last = entry.lastName ?? entry.last_name ?? entry.last ?? "";
-      const rawDate = entry.birthday ?? entry.dob ?? entry.date ?? "";
-      const parsed = parseDate(rawDate);
-      if (!parsed) return null;
+    function parseBirthdayParts(entry) {
+      // Check structured fields first, then fall back to birthday/dob/date string
+      let year = entry.year ?? entry.birthYear ?? entry.birth_year ?? null;
+      let month = entry.month ?? entry.birthMonth ?? entry.birth_month ?? null;
+      let day = entry.day ?? entry.birthDay ?? entry.birth_day ?? null;
+
+      const raw = entry.birthday ?? entry.dob ?? entry.date ?? "";
+      if (year == null && raw) {
+        const str = String(raw).trim();
+        // Matches YYYY, YYYY-MM, or YYYY-MM-DD (also tolerates / separator)
+        const match = /^(\d{4})(?:[-/](\d{1,2})(?:[-/](\d{1,2}))?)?$/.exec(str);
+        if (match) {
+          year = match[1];
+          if (match[2] != null) month = match[2];
+          if (match[3] != null) day = match[3];
+        }
+      }
+
+      const y = Number(year);
+      if (!Number.isInteger(y) || y < 1000 || y > 9999) return null;
+
+      const hasMonth = month != null && String(month).trim() !== "";
+      const hasDay = day != null && String(day).trim() !== "";
+
+      const m = hasMonth ? Number(month) : 1;
+      const d = hasDay ? Number(day) : 1;
+
+      if (!Number.isInteger(m) || m < 1 || m > 12) return null;
+      const maxDay = new Date(y, m, 0).getDate();
+      if (!Number.isInteger(d) || d < 1 || d > maxDay) return null;
 
       return {
-        first: String(first).trim(),
-        last: String(last).trim(),
-        fullName: `${first} ${last}`.trim(),
-        date: parsed,
-        age: calculateAge(parsed)
+        year: y,
+        month: hasMonth ? m : null,
+        day: hasDay ? d : null,
+        sortDate: new Date(y, m - 1, d)
       };
     }
 
-    function parseDate(str) {
-      if (!str) return null;
-      // Handle YYYY-MM-DD safely without UTC offset shifting
-      const iso = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(str).trim());
-      if (iso) {
-        return new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
-      }
-      const d = new Date(str);
-      return isNaN(d.getTime()) ? null : d;
+    function normalizeEntry(entry) {
+      if (!entry || typeof entry !== "object") return null;
+
+      const first = String(entry.firstName ?? entry.first_name ?? entry.first ?? "").trim();
+      const middle = String(entry.middleName ?? entry.middle_name ?? entry.middle ?? "").trim();
+      const last = String(entry.lastName ?? entry.last_name ?? entry.last ?? "").trim();
+
+      // Mandatory: first name + birth year
+      if (!first) return null;
+
+      const bday = parseBirthdayParts(entry);
+      if (!bday) return null;
+
+      const fullName = [first, middle, last].filter(Boolean).join(" ");
+      const age = calculateAge(bday.sortDate);
+
+      return {
+        first,
+        middle,
+        last,
+        fullName,
+        ...bday,
+        age
+      };
     }
 
-    function calculateAge(birthDate) {
+    function calculateAge(sortDate) {
       const today = new Date();
-      let age = today.getFullYear() - birthDate.getFullYear();
-      const monthDiff = today.getMonth() - birthDate.getMonth();
-      if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+      let age = today.getFullYear() - sortDate.getFullYear();
+      const monthDiff = today.getMonth() - sortDate.getMonth();
+      if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < sortDate.getDate())) {
         age--;
       }
       return age;
     }
 
-    function formatShortDate(date) {
-      const m = String(date.getMonth() + 1).padStart(2, "0");
-      const d = String(date.getDate()).padStart(2, "0");
-      const yy = String(date.getFullYear()).slice(-2);
-      return `${m}/${d}/${yy}`;
+    function formatShortDate(person) {
+      const yy = String(person.year).slice(-2);
+      const mm = person.month != null ? String(person.month).padStart(2, "0") : "--";
+      const dd = person.day != null ? String(person.day).padStart(2, "0") : "--";
+      return `${mm}/${dd}/${yy}`;
     }
 
     function render(rawData, sourceLabel) {
@@ -382,26 +414,27 @@
 
       if (entries.length === 0) {
         statusText.textContent = "No valid entries found.";
-        chartContainer.innerHTML = `<div class="empty-msg">Could not parse valid birthday records.</div>`;
-        listContainer.innerHTML = `<div class="empty-msg">Expected JSON array with first/last name and birthday.</div>`;
+        chartContainer.innerHTML = `<div class="empty-msg">No entries had both a first name and a valid birth year.</div>`;
+        listContainer.innerHTML = `<div class="empty-msg">No records to display.</div>`;
+        listMeta.textContent = "0 Records";
         return;
       }
 
-      // Youngest to oldest = highest birth timestamp first (lowest age first)
-      entries.sort((a, b) => b.date.getTime() - a.date.getTime());
+      // Youngest to oldest (using Jan 1 default for missing month/day)
+      entries.sort((a, b) => b.sortDate.getTime() - a.sortDate.getTime());
 
       statusText.textContent = `Loaded: ${sourceLabel}`;
       listMeta.textContent = `${entries.length} Record${entries.length === 1 ? "" : "s"}`;
       chartMeta.textContent = `Min ${entries[0].age} — Max ${entries[entries.length - 1].age} yrs`;
 
-      // Build Bar Graph (sorted low to high)
+      // Bar graph sorted low to high (matches youngest -> oldest order)
       const maxAge = Math.max(...entries.map(e => e.age), 1);
       const barsHtml = entries
         .map((person, i) => {
           const pct = Math.max((person.age / maxAge) * 86, 4);
           const color = PALETTE[i % PALETTE.length];
           return `
-            <div class="bar-col" title="${person.fullName}: ${person.age} yrs (${formatShortDate(person.date)})">
+            <div class="bar-col" title="${escapeHtml(person.fullName)}: ${person.age} yrs (${formatShortDate(person)})">
               <div class="bar-value">${person.age}</div>
               <div class="bar" style="height: ${pct}%; background-color: ${color};"></div>
             </div>
@@ -410,7 +443,7 @@
         .join("");
 
       const labelsHtml = entries
-        .map(person => `<div class="bar-label" title="${person.fullName}">${person.first || person.last}</div>`)
+        .map(person => `<div class="bar-label" title="${escapeHtml(person.fullName)}">${escapeHtml(person.first)}</div>`)
         .join("");
 
       chartContainer.innerHTML = `
@@ -418,12 +451,11 @@
         <div class="bar-labels">${labelsHtml}</div>
       `;
 
-      // Build List Table (youngest to oldest, 2-digit year)
       const rowsHtml = entries
         .map(person => `
           <tr>
-            <td><strong>${escapeHtml(person.first)} ${escapeHtml(person.last)}</strong></td>
-            <td class="date-col">${formatShortDate(person.date)}</td>
+            <td><strong>${escapeHtml(person.fullName)}</strong></td>
+            <td class="date-col">${formatShortDate(person)}</td>
             <td class="num-col"><span class="age-pill">${person.age}</span></td>
           </tr>
         `)
@@ -449,7 +481,6 @@
       }[ch]));
     }
 
-    // Manual file picker fallback (for file:// protocol)
     document.getElementById("jsonFile").addEventListener("change", (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -465,7 +496,6 @@
       reader.readAsText(file);
     });
 
-    // Auto-fetch birthdays.json when hosted over HTTP/HTTPS
     fetch("birthdays.json")
       .then(res => {
         if (!res.ok) throw new Error("Not found");
