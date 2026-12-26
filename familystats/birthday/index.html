@@ -82,39 +82,13 @@
       margin-top: 0.35rem;
     }
 
-    .controls {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 0.5rem;
-    }
-
-    .file-label {
-      display: inline-block;
-      background: var(--ochre);
-      color: var(--ink);
-      border: 2px solid var(--border);
-      box-shadow: var(--shadow-sm);
-      padding: 0.45rem 0.9rem;
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      cursor: pointer;
-    }
-
-    .file-label:active {
-      transform: translate(2px, 2px);
-      box-shadow: none;
-    }
-
-    input[type="file"] {
-      display: none;
-    }
-
     .status {
-      font-size: 0.75rem;
+      font-size: 0.78rem;
       color: var(--muted-ink);
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      padding: 0.45rem 0.75rem;
+      white-space: nowrap;
     }
 
     section {
@@ -270,8 +244,8 @@
       header {
         grid-template-columns: 1fr;
       }
-      .controls {
-        align-items: flex-start;
+      .status {
+        white-space: normal;
       }
     }
   </style>
@@ -288,11 +262,7 @@
         <h1>Birthday Registry</h1>
         <p class="subtitle">First name + birth year required &middot; missing month/day defaults to Jan 1 for order</p>
       </div>
-      <div class="controls">
-        <label class="file-label" for="jsonFile">Load birthday.json</label>
-        <input type="file" id="jsonFile" accept=".json,application/json" />
-        <span class="status" id="statusText">Attempting auto-load...</span>
-      </div>
+      <div class="status" id="statusText">Loading birthday.json...</div>
     </header>
 
     <section>
@@ -301,7 +271,7 @@
         <span class="meta" id="chartMeta">Low &rarr; High</span>
       </div>
       <div id="chartContainer">
-        <div class="empty-msg">Waiting for birthday.json...</div>
+        <div class="empty-msg">Loading birthday.json...</div>
       </div>
     </section>
 
@@ -317,10 +287,10 @@
   </div>
 
   <script>
+    const DATA_URL = new URL("./birthday.json", window.location.href);
     const PALETTE = ["#4c6d70", "#b85d48", "#c89f55", "#74858a"];
 
     function parseBirthdayParts(entry) {
-      // Check structured fields first, then fall back to birthday/dob/date string
       let year = entry.year ?? entry.birthYear ?? entry.birth_year ?? null;
       let month = entry.month ?? entry.birthMonth ?? entry.birth_month ?? null;
       let day = entry.day ?? entry.birthDay ?? entry.birth_day ?? null;
@@ -328,7 +298,6 @@
       const raw = entry.birthday ?? entry.dob ?? entry.date ?? "";
       if (year == null && raw) {
         const str = String(raw).trim();
-        // Matches YYYY, YYYY-MM, or YYYY-MM-DD (also tolerates / separator)
         const match = /^(\d{4})(?:[-/](\d{1,2})(?:[-/](\d{1,2}))?)?$/.exec(str);
         if (match) {
           year = match[1];
@@ -365,7 +334,6 @@
       const middle = String(entry.middleName ?? entry.middle_name ?? entry.middle ?? "").trim();
       const last = String(entry.lastName ?? entry.last_name ?? entry.last ?? "").trim();
 
-      // Mandatory: first name + birth year
       if (!first) return null;
 
       const bday = parseBirthdayParts(entry);
@@ -401,7 +369,7 @@
       return `${mm}/${dd}/${yy}`;
     }
 
-    function render(rawData, sourceLabel) {
+    function render(rawData) {
       const entries = (Array.isArray(rawData) ? rawData : [])
         .map(normalizeEntry)
         .filter(Boolean);
@@ -413,21 +381,19 @@
       const listMeta = document.getElementById("listMeta");
 
       if (entries.length === 0) {
-        statusText.textContent = "No valid entries found.";
+        statusText.textContent = "birthday.json (0 valid)";
         chartContainer.innerHTML = `<div class="empty-msg">No entries had both a first name and a valid birth year.</div>`;
         listContainer.innerHTML = `<div class="empty-msg">No records to display.</div>`;
         listMeta.textContent = "0 Records";
         return;
       }
 
-      // Youngest to oldest (using Jan 1 default for missing month/day)
       entries.sort((a, b) => b.sortDate.getTime() - a.sortDate.getTime());
 
-      statusText.textContent = `Loaded: ${sourceLabel}`;
+      statusText.textContent = `Loaded birthday.json (${entries.length})`;
       listMeta.textContent = `${entries.length} Record${entries.length === 1 ? "" : "s"}`;
       chartMeta.textContent = `Min ${entries[0].age} — Max ${entries[entries.length - 1].age} yrs`;
 
-      // Bar graph sorted low to high (matches youngest -> oldest order)
       const maxAge = Math.max(...entries.map(e => e.age), 1);
       const barsHtml = entries
         .map((person, i) => {
@@ -481,32 +447,23 @@
       }[ch]));
     }
 
-    document.getElementById("jsonFile").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        try {
-          const data = JSON.parse(ev.target.result);
-          render(data, file.name);
-        } catch (err) {
-          document.getElementById("statusText").textContent = "Invalid JSON file.";
-        }
-      };
-      reader.readAsText(file);
-    });
+    async function loadSameDirBirthdayJson() {
+      const requestUrl = new URL(DATA_URL.href);
+      requestUrl.searchParams.set("t", Date.now().toString());
 
-    fetch("birthdays.json")
-      .then(res => {
-        if (!res.ok) throw new Error("Not found");
-        return res.json();
-      })
-      .then(data => render(data, "birthdays.json"))
-      .catch(() => {
-        document.getElementById("statusText").textContent = "Use button to select birthdays.json";
+      try {
+        const res = await fetch(requestUrl.toString(), { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        render(data);
+      } catch (err) {
+        document.getElementById("statusText").textContent = "Failed to load birthday.json";
         document.getElementById("chartContainer").innerHTML =
-          `<div class="empty-msg">Auto-load unavailable (open via local server or click <strong>Load birthdays.json</strong> above).</div>`;
-      });
+          `<div class="empty-msg">Could not auto-load <strong>birthday.json</strong> from the same directory (${escapeHtml(err.message)}). Serve over HTTP/HTTPS rather than opening as a local file.</div>`;
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", loadSameDirBirthdayJson);
   </script>
 </body>
 </html>
