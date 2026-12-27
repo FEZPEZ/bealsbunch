@@ -306,6 +306,118 @@
       background: var(--bg);
     }
 
+    /* Stylized Indented Family Tree */
+    .tree-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .tree-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 0.25rem;
+    }
+
+    .tree-list {
+      list-style: none;
+      min-width: 340px;
+    }
+
+    .tree-list .tree-list {
+      margin-left: 1.15rem;
+      padding-left: 0.85rem;
+      border-left: 2px solid var(--border);
+    }
+
+    .tree-item {
+      position: relative;
+      padding: 0.28rem 0;
+    }
+
+    .tree-list .tree-list > .tree-item::before {
+      content: "";
+      position: absolute;
+      left: -0.85rem;
+      top: 1.05rem;
+      width: 0.65rem;
+      height: 2px;
+      background: var(--border);
+    }
+
+    .tree-node {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.32rem;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      padding: 0.3rem 0.55rem;
+      font-size: 0.8rem;
+    }
+
+    .tree-node.gen-0 {
+      background: var(--ink);
+      color: var(--surface);
+    }
+
+    .tree-node.gen-1 {
+      background: rgba(76, 109, 112, 0.16);
+    }
+
+    .tree-node.gen-2 {
+      background: rgba(200, 159, 85, 0.18);
+    }
+
+    .tree-node.gen-3 {
+      background: rgba(184, 93, 72, 0.14);
+    }
+
+    .tree-toggle {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      width: 18px;
+      height: 18px;
+      line-height: 14px;
+      text-align: center;
+      border: 1.5px solid currentColor;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .tree-name {
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .tree-spouse {
+      font-size: 0.75rem;
+      opacity: 0.9;
+    }
+
+    .tree-spouse::before {
+      content: "& ";
+      font-weight: 700;
+    }
+
+    .tree-tag {
+      font-size: 0.68rem;
+      padding: 0.04rem 0.3rem;
+      border: 1px solid currentColor;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.88;
+    }
+
+    .tree-item.collapsed > .tree-list {
+      display: none;
+    }
+
     .empty-msg {
       padding: 1.5rem;
       text-align: center;
@@ -340,6 +452,21 @@
 
       .bar-stage {
         height: 175px;
+      }
+
+      .tree-list .tree-list {
+        margin-left: 0.75rem;
+        padding-left: 0.6rem;
+      }
+
+      .tree-list .tree-list > .tree-item::before {
+        left: -0.6rem;
+        width: 0.45rem;
+      }
+
+      .tree-node {
+        font-size: 0.74rem;
+        padding: 0.25rem 0.45rem;
       }
 
       table {
@@ -400,6 +527,20 @@
         <div class="empty-msg">No records loaded.</div>
       </div>
     </section>
+
+    <section>
+      <div class="section-header">
+        <h2>03 / Family Tree</h2>
+        <span class="meta" id="treeMeta">Lineage &amp; Spouses</span>
+      </div>
+      <div class="tree-controls">
+        <button type="button" class="sort-btn" id="btnExpandAll">Expand All</button>
+        <button type="button" class="sort-btn" id="btnCollapseBranches">Collapse Branches</button>
+      </div>
+      <div id="treeContainer">
+        <div class="empty-msg">No tree relationships found.</div>
+      </div>
+    </section>
   </div>
 
   <script>
@@ -409,6 +550,7 @@
     document.addEventListener("dblclick", (e) => e.preventDefault(), { passive: false });
     document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
 
+    let rawRecords = [];
     let loadedEntries = [];
     let sortState = { key: "age", dir: "asc", nameStage: 0 };
 
@@ -466,6 +608,7 @@
       const age = calculateAge(bday.sortDate);
 
       return {
+        id: entry.id ?? null,
         first,
         middle,
         last,
@@ -570,7 +713,7 @@
 
     function updateSortButtons() {
       const arrow = sortState.dir === "asc" ? "\u2191" : "\u2193";
-      document.querySelectorAll(".sort-btn").forEach(btn => {
+      document.querySelectorAll(".sort-btn[data-sort]").forEach(btn => {
         const key = btn.dataset.sort;
         const active = key === sortState.key;
         btn.classList.toggle("active", active);
@@ -628,6 +771,126 @@
       });
     }
 
+    function renderFamilyTree(records) {
+      const treeContainer = document.getElementById("treeContainer");
+      const treeMeta = document.getElementById("treeMeta");
+
+      const nodes = records.filter(r => r && typeof r === "object" && r.id);
+      if (nodes.length === 0) {
+        treeMeta.textContent = "No Tree IDs";
+        treeContainer.innerHTML = `<div class="empty-msg">No family tree IDs found in birthday.json.</div>`;
+        return;
+      }
+
+      const byId = new Map();
+      const childrenMap = new Map();
+      const spouseMap = new Map();
+
+      for (const node of nodes) {
+        const fullName = [node.first, node.middle, node.last].filter(Boolean).join(" ").trim();
+        const bday = parseBirthdayParts(node);
+        byId.set(node.id, {
+          ...node,
+          fullName,
+          age: bday ? calculateAge(bday.sortDate) : null
+        });
+        childrenMap.set(node.id, []);
+      }
+
+      for (const node of nodes) {
+        if (node.spouse && byId.has(node.spouse)) {
+          spouseMap.set(node.id, node.spouse);
+          if (!spouseMap.has(node.spouse)) spouseMap.set(node.spouse, node.id);
+        }
+        if (Array.isArray(node.parents)) {
+          for (const pid of node.parents) {
+            if (childrenMap.has(pid)) childrenMap.get(pid).push(node.id);
+          }
+        }
+      }
+
+      const hasParents = new Set(
+        nodes.filter(n => Array.isArray(n.parents) && n.parents.length > 0).map(n => n.id)
+      );
+      const renderedInTree = new Set();
+
+      // Prefer Willard Kennon as primary root if present
+      const rootIds = [];
+      if (byId.has("willard-kennon")) rootIds.push("willard-kennon");
+      for (const node of nodes) {
+        if (!hasParents.has(node.id) && !rootIds.includes(node.id)) {
+          const sp = spouseMap.get(node.id);
+          if (sp && rootIds.includes(sp)) continue;
+          rootIds.push(node.id);
+        }
+      }
+
+      function collectFamilyChildren(personId) {
+        const spId = spouseMap.get(personId);
+        const ids = new Set(childrenMap.get(personId) || []);
+        if (spId && childrenMap.has(spId)) {
+          for (const cid of childrenMap.get(spId)) ids.add(cid);
+        }
+        return [...ids].filter(cid => !renderedInTree.has(cid));
+      }
+
+      function renderNode(personId, depth, activeAncestors) {
+        const person = byId.get(personId);
+        if (!person || activeAncestors.has(personId)) return "";
+
+        renderedInTree.add(personId);
+        const spId = spouseMap.get(personId);
+        const spouse = spId ? byId.get(spId) : null;
+        if (spouse) renderedInTree.add(spId);
+
+        const nextAncestors = new Set(activeAncestors);
+        nextAncestors.add(personId);
+        if (spouse) nextAncestors.add(spId);
+
+        const childIds = collectFamilyChildren(personId);
+        const hasChildren = childIds.length > 0;
+        const genClass = `gen-${Math.min(depth, 3)}`;
+
+        const personAgeTag = person.age != null ? `<span class="tree-tag">${person.age}y</span>` : "";
+        const spouseHtml = spouse
+          ? `<span class="tree-spouse">${escapeHtml(spouse.fullName)}${spouse.age != null ? ` (${spouse.age}y)` : ""}</span>`
+          : "";
+
+        const childrenHtml = hasChildren
+          ? `<ul class="tree-list">${childIds.map(cid => renderNode(cid, depth + 1, nextAncestors)).join("")}</ul>`
+          : "";
+
+        return `
+          <li class="tree-item" data-depth="${depth}">
+            <div class="tree-node ${genClass}">
+              ${hasChildren ? `<button type="button" class="tree-toggle" aria-label="Toggle branch">&minus;</button>` : ""}
+              <span class="tree-name">${escapeHtml(person.fullName)}</span>
+              ${personAgeTag}
+              ${spouseHtml}
+            </div>
+            ${childrenHtml}
+          </li>
+        `;
+      }
+
+      const rootsHtml = rootIds.map(rid => renderNode(rid, 0, new Set())).join("");
+      treeMeta.textContent = `${renderedInTree.size} Linked`;
+
+      treeContainer.innerHTML = `
+        <div class="tree-scroll">
+          <ul class="tree-list" id="familyTreeRoot">${rootsHtml}</ul>
+        </div>
+      `;
+
+      treeContainer.querySelectorAll(".tree-toggle").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = btn.closest(".tree-item");
+          const collapsed = item.classList.toggle("collapsed");
+          btn.textContent = collapsed ? "+" : "\u2212";
+        });
+      });
+    }
+
     function setSort(key) {
       if (key === "name") {
         if (sortState.key === "name") {
@@ -646,9 +909,8 @@
     }
 
     function render(rawData) {
-      loadedEntries = (Array.isArray(rawData) ? rawData : [])
-        .map(normalizeEntry)
-        .filter(Boolean);
+      rawRecords = Array.isArray(rawData) ? rawData : [];
+      loadedEntries = rawRecords.map(normalizeEntry).filter(Boolean);
 
       const statusText = document.getElementById("statusText");
       const chartContainer = document.getElementById("chartContainer");
@@ -657,22 +919,47 @@
         statusText.textContent = "birthday.json (0 valid)";
         chartContainer.innerHTML = `<div class="empty-msg">No entries had both a first name and a valid birth year.</div>`;
         renderTable();
+        renderFamilyTree(rawRecords);
         return;
       }
 
       statusText.textContent = `Loaded birthday.json (${loadedEntries.length})`;
       renderChart(loadedEntries);
       renderTable();
+      renderFamilyTree(rawRecords);
     }
 
     function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, ch => ({
+      return String(str).replace(/[&<>"']/g, ch => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[ch]));
     }
 
-    document.querySelectorAll(".sort-btn").forEach(btn => {
+    document.querySelectorAll(".sort-btn[data-sort]").forEach(btn => {
       btn.addEventListener("click", () => setSort(btn.dataset.sort));
+    });
+
+    document.getElementById("btnExpandAll").addEventListener("click", () => {
+      document.querySelectorAll("#familyTreeRoot .tree-item").forEach(item => {
+        item.classList.remove("collapsed");
+        const toggle = item.querySelector(":scope > .tree-node .tree-toggle");
+        if (toggle) toggle.textContent = "\u2212";
+      });
+    });
+
+    document.getElementById("btnCollapseBranches").addEventListener("click", () => {
+      document.querySelectorAll("#familyTreeRoot .tree-item").forEach(item => {
+        const depth = Number(item.dataset.depth);
+        const toggle = item.querySelector(":scope > .tree-node .tree-toggle");
+        if (!toggle) return;
+        if (depth >= 1) {
+          item.classList.add("collapsed");
+          toggle.textContent = "+";
+        } else {
+          item.classList.remove("collapsed");
+          toggle.textContent = "\u2212";
+        }
+      });
     });
 
     async function loadSameDirBirthdayJson() {
