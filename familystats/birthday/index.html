@@ -307,6 +307,12 @@
       background: var(--bg);
     }
 
+    .age-pill.deceased,
+    .tree-tag.deceased {
+      text-decoration: line-through;
+      opacity: 0.7;
+    }
+
     /* Stylized Indented Family Tree */
     .tree-controls {
       display: flex;
@@ -625,6 +631,14 @@
       };
     }
 
+    function isAdopted(person) {
+      return String(person?.adopted ?? "").trim().toLowerCase() === "y" || person?.adopted === true;
+    }
+
+    function isDeceased(person) {
+      return String(person?.deceased ?? "").trim().toLowerCase() === "y" || person?.deceased === true;
+    }
+
     function normalizeEntry(entry) {
       if (!entry || typeof entry !== "object") return null;
 
@@ -646,6 +660,7 @@
         middle,
         last,
         fullName,
+        deceased: isDeceased(entry),
         ...bday,
         age
       };
@@ -666,10 +681,6 @@
       const mm = person.month != null ? String(person.month).padStart(2, "0") : "--";
       const dd = person.day != null ? String(person.day).padStart(2, "0") : "--";
       return `${mm}/${dd}/${yy}`;
-    }
-
-    function isAdopted(person) {
-      return String(person?.adopted ?? "").trim().toLowerCase() === "y" || person?.adopted === true;
     }
 
     function formatTreeName(person) {
@@ -788,7 +799,7 @@
           <tr>
             <td class="name-cell"><strong>${escapeHtml(person.fullName)}</strong></td>
             <td class="date-col">${formatShortDate(person)}</td>
-            <td class="num-col"><span class="age-pill">${person.age}</span></td>
+            <td class="num-col"><span class="age-pill${person.deceased ? " deceased" : ""}">${person.age}</span></td>
           </tr>
         `)
         .join("");
@@ -834,6 +845,7 @@
         byId.set(node.id, {
           ...node,
           fullName,
+          deceased: isDeceased(node),
           age: bday ? calculateAge(bday.sortDate) : null
         });
         childrenMap.set(node.id, []);
@@ -893,7 +905,7 @@
             return `
               <div class="tree-spouse-row${isFormer ? " former" : ""}">
                 <span>&amp; ${escapeHtml(sp.fullName)}${spMarker}</span>
-                ${sp.age != null ? `<span class="tree-tag">${sp.age}y</span>` : ""}
+                ${sp.age != null ? `<span class="tree-tag${sp.deceased ? " deceased" : ""}">${sp.age}y</span>` : ""}
               </div>
             `;
           })
@@ -906,7 +918,9 @@
         const hasChildren = childIds.length > 0;
         const genClass = `gen-${Math.min(depth, 4)}`;
 
-        const personAgeTag = person.age != null ? `<span class="tree-tag">${person.age}y</span>` : "";
+        const personAgeTag = person.age != null
+          ? `<span class="tree-tag${person.deceased ? " deceased" : ""}">${person.age}y</span>`
+          : "";
 
         const childrenHtml = hasChildren
           ? `<ul class="tree-list">${childIds.map(cid => renderNode(cid, depth + 1, nextAncestors)).join("")}</ul>`
