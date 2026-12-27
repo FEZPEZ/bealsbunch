@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Birthdays // Age Distribution</title>
+  <title>Kennon Birthdays</title>
   <style>
     :root {
       --bg: #f3f0e8;
@@ -129,13 +129,12 @@
       text-transform: uppercase;
     }
 
-    /* Ultra-narrow chart with sideways names and ages */
+    /* Ultra-narrow chart: bottom-aligned bars, top-to-bottom text with baseline/bottom facing left */
     .chart-scroll {
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       border-left: 2px solid var(--border);
-      border-bottom: 2px solid var(--border);
-      padding: 0.35rem 0.25rem 0.25rem;
+      padding: 0.35rem 0.25rem 0;
       background:
         repeating-linear-gradient(
           to top,
@@ -157,6 +156,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: flex-end;
     }
 
     .bar-stage {
@@ -166,11 +166,11 @@
       flex-direction: column;
       justify-content: flex-end;
       align-items: center;
+      border-bottom: 2px solid var(--border);
     }
 
     .bar-value {
-      writing-mode: vertical-rl;
-      transform: rotate(180deg);
+      writing-mode: vertical-lr;
       font-size: 0.62rem;
       font-weight: 700;
       line-height: 1;
@@ -188,18 +188,16 @@
 
     .bar-label {
       width: 100%;
-      writing-mode: vertical-rl;
-      transform: rotate(180deg);
+      writing-mode: vertical-lr;
       display: flex;
       align-items: center;
+      justify-content: flex-start;
       font-size: 0.62rem;
       font-weight: 700;
       line-height: 1;
       color: var(--ink);
       text-transform: uppercase;
-      padding-bottom: 0.35rem;
-      margin-top: 2px;
-      border-bottom: 1.5px solid var(--border);
+      padding-top: 0.35rem;
       white-space: nowrap;
       max-height: 76px;
       overflow: hidden;
@@ -372,7 +370,7 @@
           <span class="swatch" style="background: var(--ochre);"></span>
           <span class="swatch" style="background: var(--teal);"></span>
         </div>
-        <h1>Birthday Registry</h1>
+        <h1>Kennon Birthdays</h1>
         <p class="subtitle">First name + birth year required &middot; missing month/day defaults to Jan 1 for order</p>
       </div>
       <div class="status" id="statusText">Loading birthday.json...</div>
@@ -408,12 +406,10 @@
     const DATA_URL = new URL("./birthday.json", window.location.href);
     const PALETTE = ["#4c6d70", "#b85d48", "#c89f55", "#74858a"];
 
-    // Prevent pinch/double-tap zoom on iOS Safari
     document.addEventListener("dblclick", (e) => e.preventDefault(), { passive: false });
     document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
 
     let loadedEntries = [];
-    // nameStage cycles: 0 = First ↑, 1 = First ↓, 2 = Last ↑ (tie: First ↑), 3 = Last ↓ (tie: First ↑)
     let sortState = { key: "age", dir: "asc", nameStage: 0 };
 
     function parseBirthdayParts(entry) {
@@ -500,10 +496,10 @@
       const cmpFirst = a.first.localeCompare(b.first, undefined, { sensitivity: "base" });
       const cmpLast = a.last.localeCompare(b.last, undefined, { sensitivity: "base" });
 
-      if (stage === 0) return cmpFirst || cmpLast;       // First ↑ (tie: Last ↑)
-      if (stage === 1) return -cmpFirst || cmpLast;      // First ↓ (tie: Last ↑)
-      if (stage === 2) return cmpLast || cmpFirst;       // Last ↑ (tie: First ↑)
-      return -cmpLast || cmpFirst;                       // Last ↓ (tie: First ↑)
+      if (stage === 0) return cmpFirst || cmpLast;
+      if (stage === 1) return -cmpFirst || cmpLast;
+      if (stage === 2) return cmpLast || cmpFirst;
+      return -cmpLast || cmpFirst;
     }
 
     function compareEntries(a, b) {
