@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kennon Birthdays</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Birthdays // Age Distribution</title>
   <style>
     :root {
       --bg: #f3f0e8;
@@ -24,6 +24,10 @@
       margin: 0;
       padding: 0;
       border-radius: 0px;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
     }
 
     body {
@@ -125,13 +129,13 @@
       text-transform: uppercase;
     }
 
-    /* Single scroll container so labels move in lockstep with bars */
+    /* Ultra-narrow chart with sideways names and ages */
     .chart-scroll {
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       border-left: 2px solid var(--border);
       border-bottom: 2px solid var(--border);
-      padding: 0.5rem 0.5rem 0.35rem;
+      padding: 0.35rem 0.25rem 0.25rem;
       background:
         repeating-linear-gradient(
           to top,
@@ -144,13 +148,12 @@
     .chart-track {
       display: inline-flex;
       align-items: flex-end;
-      gap: 8px;
+      gap: 2px;
       min-width: 100%;
-      padding-top: 1.25rem;
     }
 
     .bar-col {
-      flex: 0 0 46px;
+      flex: 0 0 14px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -158,7 +161,7 @@
 
     .bar-stage {
       width: 100%;
-      height: 185px;
+      height: 195px;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
@@ -166,31 +169,39 @@
     }
 
     .bar-value {
-      font-size: 0.72rem;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-size: 0.62rem;
       font-weight: 700;
       line-height: 1;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     .bar {
       width: 100%;
-      max-width: 42px;
-      min-height: 4px;
-      border: 2px solid var(--border);
+      min-height: 3px;
+      border: 1px solid var(--border);
       border-bottom: none;
     }
 
     .bar-label {
       width: 100%;
-      text-align: center;
-      font-size: 0.7rem;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      display: flex;
+      align-items: center;
+      font-size: 0.62rem;
       font-weight: 700;
+      line-height: 1;
       color: var(--ink);
       text-transform: uppercase;
-      padding-top: 0.35rem;
-      border-top: 2px solid var(--border);
+      padding-bottom: 0.35rem;
+      margin-top: 2px;
+      border-bottom: 1.5px solid var(--border);
       white-space: nowrap;
+      max-height: 76px;
       overflow: hidden;
       text-overflow: ellipsis;
     }
@@ -254,7 +265,6 @@
 
     th.sortable {
       cursor: pointer;
-      user-select: none;
     }
 
     th.sortable:hover {
@@ -327,11 +337,11 @@
       }
 
       .bar-col {
-        flex: 0 0 42px;
+        flex: 0 0 13px;
       }
 
       .bar-stage {
-        height: 165px;
+        height: 175px;
       }
 
       table {
@@ -386,7 +396,7 @@
       <div class="sort-bar" role="group" aria-label="Sort directory">
         <button type="button" class="sort-btn active" data-sort="age" id="btnSortAge">Age &uarr;</button>
         <button type="button" class="sort-btn" data-sort="birthday" id="btnSortBirthday">Birthday (Jan 1&ndash;Dec 31) &uarr;</button>
-        <button type="button" class="sort-btn" data-sort="name" id="btnSortName">First &amp; Last Name &uarr;</button>
+        <button type="button" class="sort-btn" data-sort="name" id="btnSortName">First Name &uarr;</button>
       </div>
       <div id="listContainer">
         <div class="empty-msg">No records loaded.</div>
@@ -398,8 +408,13 @@
     const DATA_URL = new URL("./birthday.json", window.location.href);
     const PALETTE = ["#4c6d70", "#b85d48", "#c89f55", "#74858a"];
 
+    // Prevent pinch/double-tap zoom on iOS Safari
+    document.addEventListener("dblclick", (e) => e.preventDefault(), { passive: false });
+    document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
+
     let loadedEntries = [];
-    let sortState = { key: "age", dir: "asc" }; // age asc = youngest -> oldest
+    // nameStage cycles: 0 = First ↑, 1 = First ↓, 2 = Last ↑ (tie: First ↑), 3 = Last ↓ (tie: First ↑)
+    let sortState = { key: "age", dir: "asc", nameStage: 0 };
 
     function parseBirthdayParts(entry) {
       let year = entry.year ?? entry.birthYear ?? entry.birth_year ?? null;
@@ -435,7 +450,7 @@
         month: hasMonth ? m : null,
         day: hasDay ? d : null,
         sortDate: new Date(y, m - 1, d),
-        dayOfYearKey: m * 100 + d // Jan 1 = 101, Dec 31 = 1231
+        dayOfYearKey: m * 100 + d
       };
     }
 
@@ -452,7 +467,6 @@
       if (!bday) return null;
 
       const fullName = [first, middle, last].filter(Boolean).join(" ");
-      const firstLastKey = `${first} ${last}`.trim().toLowerCase();
       const age = calculateAge(bday.sortDate);
 
       return {
@@ -460,7 +474,6 @@
         middle,
         last,
         fullName,
-        firstLastKey,
         ...bday,
         age
       };
@@ -483,31 +496,53 @@
       return `${mm}/${dd}/${yy}`;
     }
 
-    function compareEntries(a, b, key, dir) {
-      const factor = dir === "asc" ? 1 : -1;
+    function compareNameByStage(a, b, stage) {
+      const cmpFirst = a.first.localeCompare(b.first, undefined, { sensitivity: "base" });
+      const cmpLast = a.last.localeCompare(b.last, undefined, { sensitivity: "base" });
+
+      if (stage === 0) return cmpFirst || cmpLast;       // First ↑ (tie: Last ↑)
+      if (stage === 1) return -cmpFirst || cmpLast;      // First ↓ (tie: Last ↑)
+      if (stage === 2) return cmpLast || cmpFirst;       // Last ↑ (tie: First ↑)
+      return -cmpLast || cmpFirst;                       // Last ↓ (tie: First ↑)
+    }
+
+    function compareEntries(a, b) {
+      if (sortState.key === "name") {
+        return compareNameByStage(a, b, sortState.nameStage);
+      }
+
+      const factor = sortState.dir === "asc" ? 1 : -1;
       let cmp = 0;
 
-      if (key === "age") {
-        cmp = b.sortDate.getTime() - a.sortDate.getTime(); // youngest (lowest age) first
-      } else if (key === "birthday") {
-        cmp = a.dayOfYearKey - b.dayOfYearKey; // Jan 1 -> Dec 31
+      if (sortState.key === "age") {
+        cmp = b.sortDate.getTime() - a.sortDate.getTime();
+      } else if (sortState.key === "birthday") {
+        cmp = a.dayOfYearKey - b.dayOfYearKey;
         if (cmp === 0) cmp = b.year - a.year;
-      } else if (key === "name") {
-        cmp = a.firstLastKey.localeCompare(b.firstLastKey, undefined, { sensitivity: "base" });
-        if (cmp === 0) cmp = a.fullName.localeCompare(b.fullName, undefined, { sensitivity: "base" });
       }
 
       if (cmp === 0) {
-        cmp = a.firstLastKey.localeCompare(b.firstLastKey, undefined, { sensitivity: "base" });
+        cmp = a.first.localeCompare(b.first, undefined, { sensitivity: "base" }) ||
+              a.last.localeCompare(b.last, undefined, { sensitivity: "base" });
       }
       return cmp * factor;
+    }
+
+    function getNameLabel() {
+      const labels = [
+        "First Name \u2191",
+        "First Name \u2193",
+        "Last Name \u2191",
+        "Last Name \u2193"
+      ];
+      return labels[sortState.nameStage];
     }
 
     function renderChart(entries) {
       const chartContainer = document.getElementById("chartContainer");
       const chartMeta = document.getElementById("chartMeta");
 
-      const byAge = [...entries].sort((a, b) => compareEntries(a, b, "age", "asc"));
+      const byAge = [...entries].sort((a, b) => b.sortDate.getTime() - a.sortDate.getTime());
       const ages = byAge.map(e => e.age);
       const minAge = Math.min(...ages);
       const maxAge = Math.max(...ages);
@@ -516,7 +551,7 @@
       const scaleMax = Math.max(maxAge, 1);
       const colsHtml = byAge
         .map((person, i) => {
-          const pct = Math.max((person.age / scaleMax) * 86, 3);
+          const pct = Math.max((person.age / scaleMax) * 82, 3);
           const color = PALETTE[i % PALETTE.length];
           return `
             <div class="bar-col" title="${escapeHtml(person.fullName)}: ${person.age} yrs (${formatShortDate(person)})">
@@ -524,7 +559,7 @@
                 <div class="bar-value">${person.age}</div>
                 <div class="bar" style="height: ${pct}%; background-color: ${color};"></div>
               </div>
-              <div class="bar-label" title="${escapeHtml(person.first)}">${escapeHtml(person.first)}</div>
+              <div class="bar-label">${escapeHtml(person.first)}</div>
             </div>
           `;
         })
@@ -545,7 +580,7 @@
         btn.classList.toggle("active", active);
         if (key === "age") btn.textContent = `Age ${active ? arrow : "\u2191"}`;
         if (key === "birthday") btn.textContent = `Birthday (Jan 1\u2013Dec 31) ${active ? arrow : "\u2191"}`;
-        if (key === "name") btn.textContent = `First & Last Name ${active ? arrow : "\u2191"}`;
+        if (key === "name") btn.textContent = active ? getNameLabel() : "First Name \u2191";
       });
     }
 
@@ -559,14 +594,14 @@
         return;
       }
 
-      const sorted = [...loadedEntries].sort((a, b) =>
-        compareEntries(a, b, sortState.key, sortState.dir)
-      );
+      const sorted = [...loadedEntries].sort(compareEntries);
 
       listMeta.textContent = `${sorted.length} Record${sorted.length === 1 ? "" : "s"}`;
       updateSortButtons();
 
       const arrow = sortState.dir === "asc" ? "\u2191" : "\u2193";
+      const nameHeaderLabel = sortState.key === "name" ? getNameLabel() : "Name";
+
       const rowsHtml = sorted
         .map(person => `
           <tr>
@@ -582,7 +617,7 @@
           <table>
             <thead>
               <tr>
-                <th class="sortable" data-sort="name">Name ${sortState.key === "name" ? arrow : ""}</th>
+                <th class="sortable" data-sort="name">${nameHeaderLabel}</th>
                 <th class="sortable date-col" data-sort="birthday">Birthday ${sortState.key === "birthday" ? arrow : ""}</th>
                 <th class="sortable num-col" data-sort="age">Age ${sortState.key === "age" ? arrow : ""}</th>
               </tr>
@@ -598,7 +633,14 @@
     }
 
     function setSort(key) {
-      if (sortState.key === key) {
+      if (key === "name") {
+        if (sortState.key === "name") {
+          sortState.nameStage = (sortState.nameStage + 1) % 4;
+        } else {
+          sortState.key = "name";
+          sortState.nameStage = 0;
+        }
+      } else if (sortState.key === key) {
         sortState.dir = sortState.dir === "asc" ? "desc" : "asc";
       } else {
         sortState.key = key;
