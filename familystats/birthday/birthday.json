@@ -4,8 +4,8 @@
 
   { "id": "brian-beals", "first": "BRIAN", "last": "BEALS", "birthday": "1941-11-12", "spouses": ["janice-beals"] },
   { "id": "janice-beals", "first": "JANICE", "last": "BEALS", "birthday": "1943-04-24", "parents": ["willard-kennon", "mary-kennon"], "spouses": ["brian-beals"] },
-  { "id": "linda-kennon", "first": "LINDA", "last": "KENNON", "birthday": "1944-06-07", "parents": ["willard-kennon", "mary-kennon"] },
-  { "id": "joel-kennon", "first": "JOEL", "last": "KENNON", "birthday": "1944-07-14", "parents": ["willard-kennon", "mary-kennon"] },
+  { "id": "linda-kennon", "first": "LINDA", "last": "KENNON", "birthday": "1944-06-07", "spouses": ["joel-kennon"] },
+  { "id": "joel-kennon", "first": "JOEL", "last": "KENNON", "birthday": "1944-07-14", "parents": ["willard-kennon", "mary-kennon"], "spouses": ["linda-kennon", ""] },
 
   { "id": "john-worthen", "first": "JOHN", "last": "WORTHEN", "birthday": "1951-06-20", "spouses": ["joanna-worthen"] },
   { "id": "harley-kercher", "first": "HARLEY", "last": "KERCHER", "birthday": "1952-01-22", "spouses": ["jennifer-kercher"] },
@@ -27,11 +27,11 @@
   { "id": "jannah-kennon", "first": "JANNAH", "last": "KENNON", "birthday": "1970-07-23", "parents": ["joel-kennon"] },
   { "id": "joy-little", "first": "JOY", "last": "LITTLE", "birthday": "1971-10-29", "parents": ["joel-kennon"], "spouses": ["james-little"] },
   { "id": "casey-thomas", "first": "CASEY", "last": "THOMAS", "birthday": "1972-06-24", "spouses": ["beth-thomas"] },
-  { "id": "justin-kercher", "first": "JUSTIN", "middle": "ALLEN", "last": "KERCHER", "birthday": "1976-09-25", "spouses": ["krystle-kercher"] },
+  { "id": "justin-kercher", "first": "JUSTIN", "middle": "ALLEN", "last": "KERCHER", "birthday": "1976-09-25", "parents": ["harley-kercher", "jennifer-kercher"], "spouses": ["krystle-kercher"] },
   { "id": "beth-thomas", "first": "BETH", "last": "CALLOWAY", "birthday": "1978-05-02", "parents": ["harley-kercher", "jennifer-kercher"], "spouses": ["casey-thomas", "travis-calloway"] },
 
   { "id": "travis-calloway", "first": "TRAVIS", "last": "CALLOWAY", "birthday": "1981-05-05", "spouses": ["beth-thomas"] },
-  { "id": "krystle-kercher", "first": "KRYSTLE", "middle": "NICOLE", "last": "KERCHER", "birthday": "1983-04-16", "parents": ["harley-kercher", "jennifer-kercher"], "spouses": ["justin-kercher"] },
+  { "id": "krystle-kercher", "first": "KRYSTLE", "middle": "NICOLE", "last": "KERCHER", "birthday": "1983-04-16", "spouses": ["justin-kercher"] },
   { "id": "jonathan-worthen", "first": "JONATHAN", "last": "WORTHEN", "birthday": "1984-04-30", "parents": ["john-worthen", "joanna-worthen"] },
   { "id": "jeff-johnson", "first": "JEFF", "last": "JOHNSON", "birthday": "1984-11-08", "spouses": ["jessica-johnson"] },
   { "id": "jessica-johnson", "first": "JESSICA", "last": "JOHNSON", "birthday": "1986-08-08", "parents": ["john-worthen", "joanna-worthen"], "spouses": ["jeff-johnson"] },
@@ -49,9 +49,9 @@
   { "id": "benjamin-birchman", "first": "BENJAMIN", "last": "BIRCHMAN", "birthday": "1998-10-08", "parents": ["jim-birchman", "chris-birchman"], "spouses": ["hannah-doris-birchman"] },
   { "id": "isaac-beals", "first": "ISAAC", "middle": "JACOB", "last": "BEALS", "birthday": "1999-12-02", "parents": ["brad-beals", "anne-beals"] },
 
-  { "id": "anika-thomas", "first": "ANIKA", "last": "THOMAS", "birthday": "2000-10-10", "parents": ["casey-thomas", "beth-thomas"] },
+  { "id": "anika-thomas", "first": "ANIKA", "last": "THOMAS", "birthday": "2000-10-10", "spouses": ["austin-thomas"] },
   { "id": "zachary-thomas", "first": "ZACHARY", "middle": "TAYLOR", "last": "THOMAS", "birthday": "2000-12-04", "parents": ["casey-thomas", "beth-thomas"] },
-  { "id": "austin-thomas", "first": "AUSTIN", "middle": "MICHAEL", "last": "THOMAS", "birthday": "2000-12-04", "parents": ["casey-thomas", "beth-thomas"] },
+  { "id": "austin-thomas", "first": "AUSTIN", "middle": "MICHAEL", "last": "THOMAS", "birthday": "2000-12-04", "parents": ["casey-thomas", "beth-thomas"], "spouses": ["anika-thomas"] },
   { "id": "hannah-kate-beals", "first": "HANNAH", "middle": "KATE", "last": "BEALS", "birthday": "2001-02-09", "spouses": ["nathan-beals"] },
   { "id": "sadie-little", "first": "SADIE", "middle": "JO", "last": "LITTLE", "birthday": "2001-06-03", "parents": ["james-little", "joy-little"] },
   { "id": "nathan-beals", "first": "NATHAN", "middle": "JOHN", "last": "BEALS", "birthday": "2001-08-28", "parents": ["brad-beals", "anne-beals"], "spouses": ["hannah-kate-beals"] },
