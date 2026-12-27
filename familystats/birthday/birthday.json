@@ -13,7 +13,7 @@
   { "id": "joanna-worthen", "first": "JOANNA", "last": "WORTHEN", "birthday": "1959-01-21", "parents": ["willard-kennon", "mary-kennon"], "spouses": ["john-worthen"] },
   { "id": "kyle-blevins", "first": "KYLE", "last": "BLEVINS", "birthday": "1959-04-10", "spouses": ["lavonne-blevins"] },
 
-  { "id": "lavonne-blevins", "first": "LAVONNE", "last": "BLEVINS", "birthday": "1960-07-17", "parents": ["willard-kennon", "mary-kennon"], "spouses": ["kyle-blevins"] },
+  { "id": "lavonne-blevins", "first": "LAVONNE", "last": "BLEVINS", "birthday": "1960-07-17", "parents": ["willard-kennon", "mary-kennon"], "spouses": ["kyle-blevins"], "adopted": "y"},
   { "id": "jim-birchman", "first": "JIM", "last": "BIRCHMAN", "birthday": "1963-07-30", "spouses": ["chris-birchman"] },
   { "id": "ginger-beals", "first": "GINGER", "last": "BEALS", "birthday": "1964-07-10", "spouses": ["craig-beals"] },
   { "id": "brad-beals", "first": "BRADLEY", "middle": "SCOTT", "last": "BEALS", "birthday": "1966-07-28", "parents": ["brian-beals", "janice-beals"], "spouses": ["anne-beals"] },
@@ -44,7 +44,7 @@
   { "id": "angela-welk", "first": "ANGELA", "last": "WELK", "birthday": "1996-11-23", "parents": ["jim-birchman", "chris-birchman"], "spouses": ["david-welk"] },
   { "id": "james-paul-little", "first": "JAMES", "middle": "PAUL", "last": "LITTLE", "birthday": "1997-09-10", "parents": ["james-little", "joy-little"] },
   { "id": "laura-beals", "first": "LAURA", "middle": "CHRISTINE", "last": "BEALS", "birthday": "1997-12-17", "parents": ["brad-beals", "anne-beals"] },
-  { "id": "lane-beals", "first": "LANE", "last": "BEALS", "birthday": "1998-08-06", "parents": ["craig-beals", "ginger-beals"] },
+  { "id": "lane-beals", "first": "LANE", "last": "BEALS", "birthday": "1998-08-06", "parents": ["craig-beals", "ginger-beals"], "adopted": "y"},
   { "id": "hannah-doris-birchman", "first": "HANNAH", "middle": "DORIS", "last": "BIRCHMAN", "birthday": "1998-07-21", "spouses": ["benjamin-birchman"] },
   { "id": "benjamin-birchman", "first": "BENJAMIN", "last": "BIRCHMAN", "birthday": "1998-10-08", "parents": ["jim-birchman", "chris-birchman"], "spouses": ["hannah-doris-birchman"] },
   { "id": "isaac-beals", "first": "ISAAC", "middle": "JACOB", "last": "BEALS", "birthday": "1999-12-02", "parents": ["brad-beals", "anne-beals"] },
@@ -61,7 +61,7 @@
   { "id": "emily-thomas", "first": "EMILY", "middle": "ROSE", "last": "THOMAS", "birthday": "2005-02-13", "parents": ["casey-thomas", "beth-thomas"] },
   { "id": "daniel-beals", "first": "DANIEL", "middle": "KENNON", "last": "BEALS", "birthday": "2005-07-02", "parents": ["corwynn-beals", "jill-beals"] },
   { "id": "jordan-thomas", "first": "JORDAN", "middle": "ROBERT", "last": "THOMAS", "birthday": "2006-05-12", "parents": ["casey-thomas", "beth-thomas"] },
-  { "id": "karissa-beals", "first": "KARISSA", "middle": "MARIE", "last": "BEALS", "birthday": "2006-11-18", "parents": ["craig-beals", "ginger-beals"] },
+  { "id": "karissa-beals", "first": "KARISSA", "middle": "MARIE", "last": "BEALS", "birthday": "2006-11-18", "parents": ["craig-beals", "ginger-beals"], "adopted": "y" },
   { "id": "victoria-anne-little", "first": "VICTORIA", "middle": "ANNE", "last": "LITTLE", "birthday": "2007-03-25", "parents": ["james-little", "joy-little"] },
   { "id": "julie-blevins", "first": "JULIE", "middle": "MAREE", "last": "BLEVINS", "birthday": "2009-12-24", "parents": ["jason-paul-blevins", "victoria-ann-blevins"] },
 
