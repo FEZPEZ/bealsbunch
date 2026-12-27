@@ -1,9 +1,9 @@
 [
-  { "id": "willard-kennon", "first": "WILLARD", "last": "KENNON", "spouses": ["mary-kennon"] },
-  { "id": "mary-kennon", "first": "MARY", "last": "KENNON", "spouses": ["willard-kennon"] },
+  { "id": "willard-kennon", "first": "WILLARD", "last": "KENNON", "spouses": ["mary-kennon"], "deceased": "y"},
+  { "id": "mary-kennon", "first": "MARY", "last": "KENNON", "spouses": ["willard-kennon"], "deceased": "y"},
 
-  { "id": "brian-beals", "first": "BRIAN", "last": "BEALS", "birthday": "1941-11-12", "spouses": ["janice-beals"] },
-  { "id": "janice-beals", "first": "JANICE", "last": "BEALS", "birthday": "1943-04-24", "parents": ["willard-kennon", "mary-kennon"], "spouses": ["brian-beals"] },
+  { "id": "brian-beals", "first": "BRIAN", "last": "BEALS", "birthday": "1941-11-12", "spouses": ["janice-beals"], "deceased": "y" },
+  { "id": "janice-beals", "first": "JANICE", "last": "BEALS", "birthday": "1943-04-24", "parents": ["willard-kennon", "mary-kennon"], "spouses": ["brian-beals"], "deceased": "y"},
   { "id": "linda-kennon", "first": "LINDA", "last": "KENNON", "birthday": "1944-06-07", "spouses": ["joel-kennon"] },
   { "id": "joel-kennon", "first": "JOEL", "last": "KENNON", "birthday": "1944-07-14", "parents": ["willard-kennon", "mary-kennon"], "spouses": ["linda-kennon", ""] },
 
