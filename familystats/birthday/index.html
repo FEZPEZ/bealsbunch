@@ -15,6 +15,7 @@
       --terracotta: #b85d48;
       --ochre: #c89f55;
       --slate: #74858a;
+      --sage: #68856a;
       --shadow: 4px 4px 0px #222324;
       --shadow-sm: 2px 2px 0px #222324;
     }
@@ -372,12 +373,12 @@
     }
 
     .tree-node.gen-3 {
-  background: rgba(184, 93, 72, 0.14);
-}
+      background: rgba(184, 93, 72, 0.14);
+    }
 
-.tree-node.gen-4 {
-  background: rgba(104, 133, 106, 0.18);
-}
+    .tree-node.gen-4 {
+      background: rgba(104, 133, 106, 0.22);
+    }
 
     .tree-row {
       display: inline-flex;
@@ -396,10 +397,13 @@
       opacity: 0.92;
     }
 
+    .tree-spouse-row.former {
+      opacity: 0.65;
+    }
+
     .tree-spouse-row.former > span:not(.tree-tag) {
-  text-decoration: line-through;
-  opacity: 0.65;
-}
+      text-decoration: line-through;
+    }
 
     .tree-toggle {
       font-family: "Courier New", Courier, monospace;
@@ -420,6 +424,14 @@
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.03em;
+    }
+
+    .tree-marker {
+      font-size: 0.72em;
+      line-height: 0;
+      vertical-align: super;
+      margin-left: 0.12em;
+      font-weight: 700;
     }
 
     .tree-tag {
@@ -656,6 +668,15 @@
       return `${mm}/${dd}/${yy}`;
     }
 
+    function isAdopted(person) {
+      return String(person?.adopted ?? "").trim().toLowerCase() === "y" || person?.adopted === true;
+    }
+
+    function formatTreeName(person) {
+      const marker = isAdopted(person) ? `<sup class="tree-marker">&dagger;</sup>` : "";
+      return `<span class="tree-name">${escapeHtml(person.fullName)}${marker}</span>`;
+    }
+
     function compareNameByStage(a, b, stage) {
       const cmpFirst = a.first.localeCompare(b.first, undefined, { sensitivity: "base" });
       const cmpLast = a.last.localeCompare(b.last, undefined, { sensitivity: "base" });
@@ -816,7 +837,7 @@
           age: bday ? calculateAge(bday.sortDate) : null
         });
         childrenMap.set(node.id, []);
-        spousesMap.set(node.id, []);
+        spousesMap.set(node.id, { ids: [], lastIsBlank: false });
       }
 
       for (const node of nodes) {
@@ -868,9 +889,10 @@
             const sp = byId.get(sid);
             if (!sp) return "";
             const isFormer = spouseInfo.lastIsBlank || idx < lastIndex;
+            const spMarker = isAdopted(sp) ? `<sup class="tree-marker">&dagger;</sup>` : "";
             return `
               <div class="tree-spouse-row${isFormer ? " former" : ""}">
-                <span>&amp; ${escapeHtml(sp.fullName)}</span>
+                <span>&amp; ${escapeHtml(sp.fullName)}${spMarker}</span>
                 ${sp.age != null ? `<span class="tree-tag">${sp.age}y</span>` : ""}
               </div>
             `;
@@ -895,7 +917,7 @@
             <div class="tree-node ${genClass}">
               <div class="tree-row">
                 ${hasChildren ? `<button type="button" class="tree-toggle" aria-label="Toggle branch">&minus;</button>` : ""}
-                <span class="tree-name">${escapeHtml(person.fullName)}</span>
+                ${formatTreeName(person)}
                 ${personAgeTag}
               </div>
               ${spousesHtml}
