@@ -75,6 +75,6 @@
   { "id": "river-kercher", "first": "RIVER", "middle": "CYPRESS", "last": "KERCHER", "birthday": "2020-08-12", "parents": ["justin-kercher", "krystle-kercher"] },
   { "id": "john-peter-welk", "first": "JOHN", "middle": "PETER", "last": "WELK", "birthday": "2024-11-28", "parents": ["david-welk", "angela-welk"] },
   { "id": "daniel-james-welk", "first": "DANIEL", "middle": "JAMES", "last": "WELK", "birthday": "2024-11-28", "parents": ["david-welk", "angela-welk"] },
-  { "id": "david-welk", "first": "DAVID", "last": "WELK", "birthday": "2026-11-18", "spouses": ["angela-welk"] },
+  { "id": "david-welk", "first": "DAVID", "last": "WELK", "birthday": "1988-06-13", "spouses": ["angela-welk"] },
   { "id": "silas-beals", "first": "SILAS", "middle": "DOUGLAS", "last": "BEALS", "birthday": "2026-11-18", "parents": ["nathan-beals", "hannah-kate-beals"] }
 ]
