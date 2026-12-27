@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Birthdays // Age Distribution</title>
+  <title>Kennon Birthdays</title>
   <style>
     :root {
       --bg: #f3f0e8;
@@ -30,8 +30,8 @@
       font-family: "Courier New", Courier, monospace;
       background-color: var(--bg);
       color: var(--ink);
-      padding: 2rem 1.25rem 4rem;
-      line-height: 1.5;
+      padding: 1rem 0.75rem 3.5rem;
+      line-height: 1.45;
       background-image:
         linear-gradient(to right, rgba(34, 35, 36, 0.04) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(34, 35, 36, 0.04) 1px, transparent 1px);
@@ -39,7 +39,7 @@
     }
 
     .container {
-      max-width: 920px;
+      max-width: 960px;
       margin: 0 auto;
     }
 
@@ -47,18 +47,19 @@
       background: var(--surface);
       border: 2px solid var(--border);
       box-shadow: var(--shadow);
-      padding: 1.5rem;
-      margin-bottom: 1.75rem;
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 1rem;
+      padding: 1.15rem 1.25rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1rem;
+      justify-content: space-between;
       align-items: center;
     }
 
     .brand-bar {
       display: flex;
       gap: 6px;
-      margin-bottom: 0.5rem;
+      margin-bottom: 0.45rem;
     }
 
     .swatch {
@@ -69,7 +70,7 @@
 
     h1 {
       font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-      font-size: 1.75rem;
+      font-size: 1.5rem;
       font-weight: 800;
       letter-spacing: 0.04em;
       text-transform: uppercase;
@@ -77,17 +78,17 @@
     }
 
     .subtitle {
-      font-size: 0.85rem;
+      font-size: 0.78rem;
       color: var(--muted-ink);
-      margin-top: 0.35rem;
+      margin-top: 0.3rem;
     }
 
     .status {
-      font-size: 0.78rem;
-      color: var(--muted-ink);
+      font-size: 0.75rem;
+      color: var(--ink);
       border: 1.5px solid var(--border);
       background: var(--bg);
-      padding: 0.45rem 0.75rem;
+      padding: 0.4rem 0.65rem;
       white-space: nowrap;
     }
 
@@ -95,42 +96,42 @@
       background: var(--surface);
       border: 2px solid var(--border);
       box-shadow: var(--shadow);
-      padding: 1.5rem;
-      margin-bottom: 1.75rem;
+      padding: 1.15rem 1.25rem;
+      margin-bottom: 1.25rem;
     }
 
     .section-header {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: baseline;
+      gap: 0.4rem 0.75rem;
       border-bottom: 2px solid var(--border);
       padding-bottom: 0.5rem;
-      margin-bottom: 1.25rem;
+      margin-bottom: 1rem;
     }
 
     h2 {
       font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-      font-size: 1.05rem;
+      font-size: 1rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.06em;
     }
 
     .meta {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       color: var(--muted-ink);
       text-transform: uppercase;
     }
 
-    .chart-wrapper {
-      display: flex;
-      align-items: flex-end;
-      gap: 6px;
-      height: 220px;
-      padding: 1.25rem 0.5rem 0;
-      border-bottom: 2px solid var(--border);
-      border-left: 2px solid var(--border);
+    /* Single scroll container so labels move in lockstep with bars */
+    .chart-scroll {
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-left: 2px solid var(--border);
+      border-bottom: 2px solid var(--border);
+      padding: 0.5rem 0.5rem 0.35rem;
       background:
         repeating-linear-gradient(
           to top,
@@ -140,112 +141,214 @@
         );
     }
 
+    .chart-track {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 8px;
+      min-width: 100%;
+      padding-top: 1.25rem;
+    }
+
     .bar-col {
-      flex: 1 0 36px;
+      flex: 0 0 46px;
       display: flex;
       flex-direction: column;
       align-items: center;
+    }
+
+    .bar-stage {
+      width: 100%;
+      height: 185px;
+      display: flex;
+      flex-direction: column;
       justify-content: flex-end;
-      height: 100%;
+      align-items: center;
     }
 
     .bar-value {
       font-size: 0.72rem;
       font-weight: 700;
-      margin-bottom: 3px;
+      line-height: 1;
+      margin-bottom: 4px;
+      font-variant-numeric: tabular-nums;
     }
 
     .bar {
       width: 100%;
-      max-width: 48px;
+      max-width: 42px;
+      min-height: 4px;
       border: 2px solid var(--border);
       border-bottom: none;
     }
 
-    .bar:hover {
-      filter: brightness(0.92);
-    }
-
-    .bar-labels {
-      display: flex;
-      gap: 6px;
-      padding: 0.4rem 0.5rem 0;
-      overflow-x: auto;
-    }
-
     .bar-label {
-      flex: 1 0 36px;
+      width: 100%;
       text-align: center;
       font-size: 0.7rem;
-      color: var(--muted-ink);
+      font-weight: 700;
+      color: var(--ink);
+      text-transform: uppercase;
+      padding-top: 0.35rem;
+      border-top: 2px solid var(--border);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
+    /* Sortable Controls */
+    .sort-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .sort-btn {
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.42rem 0.65rem;
+      background: var(--bg);
+      color: var(--ink);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+    }
+
+    .sort-btn.active {
+      background: var(--ochre);
+    }
+
+    .sort-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.9rem;
+      font-size: 0.86rem;
     }
 
     thead th {
       font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       text-align: left;
-      padding: 0.65rem 0.75rem;
+      padding: 0.55rem 0.65rem;
       background: var(--ink);
       color: var(--surface);
       border: 2px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th.sortable {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    th.sortable:hover {
+      background: #353739;
     }
 
     tbody td {
-      padding: 0.65rem 0.75rem;
+      padding: 0.55rem 0.65rem;
       border: 1.5px solid var(--border);
+      vertical-align: middle;
     }
 
     tbody tr:nth-child(even) {
       background: rgba(34, 35, 36, 0.03);
     }
 
+    .name-cell {
+      white-space: nowrap;
+    }
+
     .num-col {
       text-align: right;
       font-variant-numeric: tabular-nums;
-      width: 90px;
+      width: 78px;
+      white-space: nowrap;
     }
 
     .date-col {
-      width: 140px;
+      width: 112px;
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     .age-pill {
       display: inline-block;
-      min-width: 34px;
+      min-width: 32px;
       text-align: center;
-      padding: 0.15rem 0.4rem;
+      padding: 0.12rem 0.35rem;
       font-weight: 700;
       border: 1.5px solid var(--border);
       background: var(--bg);
     }
 
     .empty-msg {
-      padding: 2rem;
+      padding: 1.5rem;
       text-align: center;
       color: var(--muted-ink);
       border: 1.5px dashed var(--border);
-      font-size: 0.88rem;
+      font-size: 0.85rem;
     }
 
     @media (max-width: 600px) {
-      header {
-        grid-template-columns: 1fr;
+      body {
+        padding: 0.75rem 0.5rem 3rem;
       }
+
+      header,
+      section {
+        padding: 0.9rem;
+        box-shadow: 3px 3px 0px #222324;
+      }
+
+      h1 {
+        font-size: 1.25rem;
+      }
+
       .status {
-        white-space: normal;
+        width: 100%;
+        text-align: center;
+      }
+
+      .bar-col {
+        flex: 0 0 42px;
+      }
+
+      .bar-stage {
+        height: 165px;
+      }
+
+      table {
+        font-size: 0.8rem;
+      }
+
+      thead th,
+      tbody td {
+        padding: 0.45rem 0.5rem;
+      }
+
+      .date-col {
+        width: 94px;
+      }
+
+      .num-col {
+        width: 64px;
       }
     }
   </style>
@@ -280,6 +383,11 @@
         <h2>02 / Directory</h2>
         <span class="meta" id="listMeta">0 Records</span>
       </div>
+      <div class="sort-bar" role="group" aria-label="Sort directory">
+        <button type="button" class="sort-btn active" data-sort="age" id="btnSortAge">Age &uarr;</button>
+        <button type="button" class="sort-btn" data-sort="birthday" id="btnSortBirthday">Birthday (Jan 1&ndash;Dec 31) &uarr;</button>
+        <button type="button" class="sort-btn" data-sort="name" id="btnSortName">First &amp; Last Name &uarr;</button>
+      </div>
       <div id="listContainer">
         <div class="empty-msg">No records loaded.</div>
       </div>
@@ -289,6 +397,9 @@
   <script>
     const DATA_URL = new URL("./birthday.json", window.location.href);
     const PALETTE = ["#4c6d70", "#b85d48", "#c89f55", "#74858a"];
+
+    let loadedEntries = [];
+    let sortState = { key: "age", dir: "asc" }; // age asc = youngest -> oldest
 
     function parseBirthdayParts(entry) {
       let year = entry.year ?? entry.birthYear ?? entry.birth_year ?? null;
@@ -323,7 +434,8 @@
         year: y,
         month: hasMonth ? m : null,
         day: hasDay ? d : null,
-        sortDate: new Date(y, m - 1, d)
+        sortDate: new Date(y, m - 1, d),
+        dayOfYearKey: m * 100 + d // Jan 1 = 101, Dec 31 = 1231
       };
     }
 
@@ -340,6 +452,7 @@
       if (!bday) return null;
 
       const fullName = [first, middle, last].filter(Boolean).join(" ");
+      const firstLastKey = `${first} ${last}`.trim().toLowerCase();
       const age = calculateAge(bday.sortDate);
 
       return {
@@ -347,6 +460,7 @@
         middle,
         last,
         fullName,
+        firstLastKey,
         ...bday,
         age
       };
@@ -359,7 +473,7 @@
       if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < sortDate.getDate())) {
         age--;
       }
-      return age;
+      return Math.max(0, age);
     }
 
     function formatShortDate(person) {
@@ -369,58 +483,94 @@
       return `${mm}/${dd}/${yy}`;
     }
 
-    function render(rawData) {
-      const entries = (Array.isArray(rawData) ? rawData : [])
-        .map(normalizeEntry)
-        .filter(Boolean);
+    function compareEntries(a, b, key, dir) {
+      const factor = dir === "asc" ? 1 : -1;
+      let cmp = 0;
 
-      const statusText = document.getElementById("statusText");
-      const chartContainer = document.getElementById("chartContainer");
-      const listContainer = document.getElementById("listContainer");
-      const chartMeta = document.getElementById("chartMeta");
-      const listMeta = document.getElementById("listMeta");
-
-      if (entries.length === 0) {
-        statusText.textContent = "birthday.json (0 valid)";
-        chartContainer.innerHTML = `<div class="empty-msg">No entries had both a first name and a valid birth year.</div>`;
-        listContainer.innerHTML = `<div class="empty-msg">No records to display.</div>`;
-        listMeta.textContent = "0 Records";
-        return;
+      if (key === "age") {
+        cmp = b.sortDate.getTime() - a.sortDate.getTime(); // youngest (lowest age) first
+      } else if (key === "birthday") {
+        cmp = a.dayOfYearKey - b.dayOfYearKey; // Jan 1 -> Dec 31
+        if (cmp === 0) cmp = b.year - a.year;
+      } else if (key === "name") {
+        cmp = a.firstLastKey.localeCompare(b.firstLastKey, undefined, { sensitivity: "base" });
+        if (cmp === 0) cmp = a.fullName.localeCompare(b.fullName, undefined, { sensitivity: "base" });
       }
 
-      entries.sort((a, b) => b.sortDate.getTime() - a.sortDate.getTime());
+      if (cmp === 0) {
+        cmp = a.firstLastKey.localeCompare(b.firstLastKey, undefined, { sensitivity: "base" });
+      }
+      return cmp * factor;
+    }
 
-      statusText.textContent = `Loaded birthday.json (${entries.length})`;
-      listMeta.textContent = `${entries.length} Record${entries.length === 1 ? "" : "s"}`;
-      chartMeta.textContent = `Min ${entries[0].age} — Max ${entries[entries.length - 1].age} yrs`;
+    function renderChart(entries) {
+      const chartContainer = document.getElementById("chartContainer");
+      const chartMeta = document.getElementById("chartMeta");
 
-      const maxAge = Math.max(...entries.map(e => e.age), 1);
-      const barsHtml = entries
+      const byAge = [...entries].sort((a, b) => compareEntries(a, b, "age", "asc"));
+      const ages = byAge.map(e => e.age);
+      const minAge = Math.min(...ages);
+      const maxAge = Math.max(...ages);
+      chartMeta.textContent = `Min ${minAge} — Max ${maxAge} yrs`;
+
+      const scaleMax = Math.max(maxAge, 1);
+      const colsHtml = byAge
         .map((person, i) => {
-          const pct = Math.max((person.age / maxAge) * 86, 4);
+          const pct = Math.max((person.age / scaleMax) * 86, 3);
           const color = PALETTE[i % PALETTE.length];
           return `
             <div class="bar-col" title="${escapeHtml(person.fullName)}: ${person.age} yrs (${formatShortDate(person)})">
-              <div class="bar-value">${person.age}</div>
-              <div class="bar" style="height: ${pct}%; background-color: ${color};"></div>
+              <div class="bar-stage">
+                <div class="bar-value">${person.age}</div>
+                <div class="bar" style="height: ${pct}%; background-color: ${color};"></div>
+              </div>
+              <div class="bar-label" title="${escapeHtml(person.first)}">${escapeHtml(person.first)}</div>
             </div>
           `;
         })
         .join("");
 
-      const labelsHtml = entries
-        .map(person => `<div class="bar-label" title="${escapeHtml(person.fullName)}">${escapeHtml(person.first)}</div>`)
-        .join("");
-
       chartContainer.innerHTML = `
-        <div class="chart-wrapper">${barsHtml}</div>
-        <div class="bar-labels">${labelsHtml}</div>
+        <div class="chart-scroll">
+          <div class="chart-track">${colsHtml}</div>
+        </div>
       `;
+    }
 
-      const rowsHtml = entries
+    function updateSortButtons() {
+      const arrow = sortState.dir === "asc" ? "\u2191" : "\u2193";
+      document.querySelectorAll(".sort-btn").forEach(btn => {
+        const key = btn.dataset.sort;
+        const active = key === sortState.key;
+        btn.classList.toggle("active", active);
+        if (key === "age") btn.textContent = `Age ${active ? arrow : "\u2191"}`;
+        if (key === "birthday") btn.textContent = `Birthday (Jan 1\u2013Dec 31) ${active ? arrow : "\u2191"}`;
+        if (key === "name") btn.textContent = `First & Last Name ${active ? arrow : "\u2191"}`;
+      });
+    }
+
+    function renderTable() {
+      const listContainer = document.getElementById("listContainer");
+      const listMeta = document.getElementById("listMeta");
+
+      if (loadedEntries.length === 0) {
+        listMeta.textContent = "0 Records";
+        listContainer.innerHTML = `<div class="empty-msg">No records to display.</div>`;
+        return;
+      }
+
+      const sorted = [...loadedEntries].sort((a, b) =>
+        compareEntries(a, b, sortState.key, sortState.dir)
+      );
+
+      listMeta.textContent = `${sorted.length} Record${sorted.length === 1 ? "" : "s"}`;
+      updateSortButtons();
+
+      const arrow = sortState.dir === "asc" ? "\u2191" : "\u2193";
+      const rowsHtml = sorted
         .map(person => `
           <tr>
-            <td><strong>${escapeHtml(person.fullName)}</strong></td>
+            <td class="name-cell"><strong>${escapeHtml(person.fullName)}</strong></td>
             <td class="date-col">${formatShortDate(person)}</td>
             <td class="num-col"><span class="age-pill">${person.age}</span></td>
           </tr>
@@ -428,17 +578,53 @@
         .join("");
 
       listContainer.innerHTML = `
-        <table>
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th class="date-col">Birthday</th>
-              <th class="num-col">Age</th>
-            </tr>
-          </thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="sortable" data-sort="name">Name ${sortState.key === "name" ? arrow : ""}</th>
+                <th class="sortable date-col" data-sort="birthday">Birthday ${sortState.key === "birthday" ? arrow : ""}</th>
+                <th class="sortable num-col" data-sort="age">Age ${sortState.key === "age" ? arrow : ""}</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
       `;
+
+      listContainer.querySelectorAll("th.sortable").forEach(th => {
+        th.addEventListener("click", () => setSort(th.dataset.sort));
+      });
+    }
+
+    function setSort(key) {
+      if (sortState.key === key) {
+        sortState.dir = sortState.dir === "asc" ? "desc" : "asc";
+      } else {
+        sortState.key = key;
+        sortState.dir = "asc";
+      }
+      renderTable();
+    }
+
+    function render(rawData) {
+      loadedEntries = (Array.isArray(rawData) ? rawData : [])
+        .map(normalizeEntry)
+        .filter(Boolean);
+
+      const statusText = document.getElementById("statusText");
+      const chartContainer = document.getElementById("chartContainer");
+
+      if (loadedEntries.length === 0) {
+        statusText.textContent = "birthday.json (0 valid)";
+        chartContainer.innerHTML = `<div class="empty-msg">No entries had both a first name and a valid birth year.</div>`;
+        renderTable();
+        return;
+      }
+
+      statusText.textContent = `Loaded birthday.json (${loadedEntries.length})`;
+      renderChart(loadedEntries);
+      renderTable();
     }
 
     function escapeHtml(str) {
@@ -446,6 +632,10 @@
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[ch]));
     }
+
+    document.querySelectorAll(".sort-btn").forEach(btn => {
+      btn.addEventListener("click", () => setSort(btn.dataset.sort));
+    });
 
     async function loadSameDirBirthdayJson() {
       const requestUrl = new URL(DATA_URL.href);
@@ -459,7 +649,7 @@
       } catch (err) {
         document.getElementById("statusText").textContent = "Failed to load birthday.json";
         document.getElementById("chartContainer").innerHTML =
-          `<div class="empty-msg">Could not auto-load <strong>birthday.json</strong> from the same directory (${escapeHtml(err.message)}). Serve over HTTP/HTTPS rather than opening as a local file.</div>`;
+          `<div class="empty-msg">Could not auto-load <strong>birthday.json</strong> (${escapeHtml(err.message)}).</div>`;
       }
     }
 
