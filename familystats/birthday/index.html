@@ -882,7 +882,7 @@
 
         const childIds = (childrenMap.get(personId) || []).filter(cid => !nextAncestors.has(cid));
         const hasChildren = childIds.length > 0;
-        const genClass = `gen-${Math.min(depth, 3)}`;
+        const genClass = `gen-${Math.min(depth, 4)}`;
 
         const personAgeTag = person.age != null ? `<span class="tree-tag">${person.age}y</span>` : "";
 
