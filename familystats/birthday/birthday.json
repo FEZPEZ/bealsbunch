@@ -38,7 +38,7 @@
   { "first": "BRANDON", "middle": "SPENCER", "last": "BLEVINS", "birthday": "1992-11-28" },
   { "first": "MADISON", "last": "NEWMAN", "birthday": "1996-03-28" },
   { "first": "AARON", "middle": "PAUL", "last": "BEALS", "birthday": "1996-10-29" },
-  { "first": "ANGELA", "last": "BIRCHMAN", "birthday": "1996-11-23" },
+  { "first": "ANGELA", "last": "WELK", "birthday": "1996-11-23" },
   { "first": "JAMES", "middle": "PAUL", "last": "LITTLE", "birthday": "1997-09-10" },
   { "first": "LAURA", "middle": "CHRISTINE", "last": "BEALS", "birthday": "1997-12-17" },
   { "first": "LANE", "last": "BEALS", "birthday": "1998-08-06" },
@@ -65,5 +65,9 @@
   { "first": "ELLIOT", "middle": "KENNON", "last": "JOHNSON", "birthday": "2014-04-17" },
   { "first": "OLIVER", "middle": "BOWDEN", "last": "JOHNSON", "birthday": "2016-05-28" },
   { "first": "SKY", "middle": "ASHER", "last": "KERCHER", "birthday": "2017-01-23" },
-  { "first": "AMELIA", "middle": "WORTHEN", "last": "JOHNSON", "birthday": "2018-01-07" }
+  { "first": "AMELIA", "middle": "WORTHEN", "last": "JOHNSON", "birthday": "2018-01-07" },
+  { "first": "RIVER", "middle": "CYPRESS", "last": "KERCHER", "birthday": "2020-08-12" },
+  { "first": "JOHN", "middle": "PETER", "last": "WELK", "birthday": "2024-11-28" },
+  { "first": "DANIEL", "middle": "JAMES", "last": "WELK", "birthday": "2024-11-28" },
+  { "first": "SILAS", "middle": "DOUGLAS", "last": "BEALS", "birthday": "2026-11-18" }
 ]
