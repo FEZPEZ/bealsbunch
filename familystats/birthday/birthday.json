@@ -20,8 +20,8 @@
   { "id": "chris-birchman", "first": "CHRIS", "last": "BIRCHMAN", "birthday": "1967-12-12", "parents": ["joel-kennon"], "spouses": ["jim-birchman"] },
   { "id": "anne-beals", "first": "ANNE", "last": "BEALS", "birthday": "1968-02-13", "spouses": ["brad-beals"] },
   { "id": "craig-beals", "first": "CRAIG", "middle": "LAMAR", "last": "BEALS", "birthday": "1969-02-24", "parents": ["brian-beals", "janice-beals"], "spouses": ["ginger-beals"] },
-  { "id": "corwynn-beals", "first": "CORWYNN", "last": "BEALS", "birthday": "1969-02-24", "parents": ["brian-beals", "janice-beals"], "spouses": ["jill-beals"] },
-  { "id": "jill-beals", "first": "JILL", "last": "BEALS", "spouses": ["corwynn-beals"] },
+  { "id": "corwynn-beals", "first": "CORWYNN", "last": "BEALS", "birthday": "1969-02-24", "parents": ["brian-beals", "janice-beals"], "spouses": ["jill-beals", ""] },
+  { "id": "jill-beals", "first": "JILL", "last": "JAMISON", "birthday": "1969-12-26", "spouses": ["corwynn-beals"] },
   { "id": "james-little", "first": "JAMES", "last": "LITTLE", "birthday": "1969-12-04", "spouses": ["joy-little"] },
 
   { "id": "jannah-kennon", "first": "JANNAH", "last": "KENNON", "birthday": "1970-07-23", "parents": ["joel-kennon"] },
