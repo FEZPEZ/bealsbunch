@@ -372,8 +372,12 @@
     }
 
     .tree-node.gen-3 {
-      background: rgba(184, 93, 72, 0.14);
-    }
+  background: rgba(184, 93, 72, 0.14);
+}
+
+.tree-node.gen-4 {
+  background: rgba(104, 133, 106, 0.18);
+}
 
     .tree-row {
       display: inline-flex;
@@ -392,10 +396,10 @@
       opacity: 0.92;
     }
 
-    .tree-spouse-row.former {
-      text-decoration: line-through;
-      opacity: 0.65;
-    }
+    .tree-spouse-row.former > span:not(.tree-tag) {
+  text-decoration: line-through;
+  opacity: 0.65;
+}
 
     .tree-toggle {
       font-family: "Courier New", Courier, monospace;
