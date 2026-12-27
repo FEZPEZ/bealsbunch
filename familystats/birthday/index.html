@@ -348,13 +348,13 @@
 
     .tree-node {
       display: inline-flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.32rem;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.22rem;
       background: var(--bg);
       border: 1.5px solid var(--border);
       box-shadow: var(--shadow-sm);
-      padding: 0.3rem 0.55rem;
+      padding: 0.35rem 0.55rem;
       font-size: 0.8rem;
     }
 
@@ -373,6 +373,28 @@
 
     .tree-node.gen-3 {
       background: rgba(184, 93, 72, 0.14);
+    }
+
+    .tree-row {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.32rem;
+    }
+
+    .tree-spouse-row {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.32rem;
+      padding-left: 0.9rem;
+      font-size: 0.76rem;
+      opacity: 0.92;
+    }
+
+    .tree-node.remarry {
+      margin-top: 0.35rem;
+      border-style: dashed;
     }
 
     .tree-toggle {
@@ -396,16 +418,6 @@
       letter-spacing: 0.03em;
     }
 
-    .tree-spouse {
-      font-size: 0.75rem;
-      opacity: 0.9;
-    }
-
-    .tree-spouse::before {
-      content: "& ";
-      font-weight: 700;
-    }
-
     .tree-tag {
       font-size: 0.68rem;
       padding: 0.04rem 0.3rem;
@@ -414,7 +426,8 @@
       opacity: 0.88;
     }
 
-    .tree-item.collapsed > .tree-list {
+    .tree-item.collapsed > .tree-list,
+    .tree-item.collapsed > .tree-remarry-wrap {
       display: none;
     }
 
@@ -466,7 +479,12 @@
 
       .tree-node {
         font-size: 0.74rem;
-        padding: 0.25rem 0.45rem;
+        padding: 0.3rem 0.45rem;
+      }
+
+      .tree-spouse-row {
+        font-size: 0.72rem;
+        padding-left: 0.6rem;
       }
 
       table {
@@ -784,7 +802,7 @@
 
       const byId = new Map();
       const childrenMap = new Map();
-      const spouseMap = new Map();
+      const spousesMap = new Map();
 
       for (const node of nodes) {
         const fullName = [node.first, node.middle, node.last].filter(Boolean).join(" ").trim();
@@ -795,86 +813,101 @@
           age: bday ? calculateAge(bday.sortDate) : null
         });
         childrenMap.set(node.id, []);
+        spousesMap.set(node.id, []);
       }
 
       for (const node of nodes) {
-        if (node.spouse && byId.has(node.spouse)) {
-          spouseMap.set(node.id, node.spouse);
-          if (!spouseMap.has(node.spouse)) spouseMap.set(node.spouse, node.id);
+        const rawSpouses = Array.isArray(node.spouses)
+          ? node.spouses
+          : (node.spouse ? [node.spouse] : []);
+
+        for (const sid of rawSpouses) {
+          if (byId.has(sid) && !spousesMap.get(node.id).includes(sid)) {
+            spousesMap.get(node.id).push(sid);
+          }
         }
+
         if (Array.isArray(node.parents)) {
           for (const pid of node.parents) {
-            if (childrenMap.has(pid)) childrenMap.get(pid).push(node.id);
+            if (childrenMap.has(pid) && !childrenMap.get(pid).includes(node.id)) {
+              childrenMap.get(pid).push(node.id);
+            }
           }
         }
       }
 
-      const hasParents = new Set(
-        nodes.filter(n => Array.isArray(n.parents) && n.parents.length > 0).map(n => n.id)
-      );
-      const renderedInTree = new Set();
+      // Start strictly at the primary root (do NOT add married-in spouses as extra top-level roots)
+      const rootIds = byId.has("willard-kennon")
+        ? ["willard-kennon"]
+        : nodes
+            .filter(n => (!Array.isArray(n.parents) || n.parents.length === 0) && (childrenMap.get(n.id) || []).length > 0)
+            .slice(0, 1)
+            .map(n => n.id);
 
-      // Prefer Willard Kennon as primary root if present
-      const rootIds = [];
-      if (byId.has("willard-kennon")) rootIds.push("willard-kennon");
-      for (const node of nodes) {
-        if (!hasParents.has(node.id) && !rootIds.includes(node.id)) {
-          const sp = spouseMap.get(node.id);
-          if (sp && rootIds.includes(sp)) continue;
-          rootIds.push(node.id);
-        }
-      }
-
-      function collectFamilyChildren(personId) {
-        const spId = spouseMap.get(personId);
-        const ids = new Set(childrenMap.get(personId) || []);
-        if (spId && childrenMap.has(spId)) {
-          for (const cid of childrenMap.get(spId)) ids.add(cid);
-        }
-        return [...ids].filter(cid => !renderedInTree.has(cid));
-      }
+      const renderedCount = new Set();
 
       function renderNode(personId, depth, activeAncestors) {
         const person = byId.get(personId);
         if (!person || activeAncestors.has(personId)) return "";
 
-        renderedInTree.add(personId);
-        const spId = spouseMap.get(personId);
-        const spouse = spId ? byId.get(spId) : null;
-        if (spouse) renderedInTree.add(spId);
+        renderedCount.add(personId);
+        const spouses = spousesMap.get(personId) || [];
+        const firstSpouse = spouses.length > 0 ? byId.get(spouses[0]) : null;
+        const currentSpouse = spouses.length > 1 ? byId.get(spouses[spouses.length - 1]) : null;
+
+        if (firstSpouse) renderedCount.add(firstSpouse.id);
+        if (currentSpouse) renderedCount.add(currentSpouse.id);
 
         const nextAncestors = new Set(activeAncestors);
         nextAncestors.add(personId);
-        if (spouse) nextAncestors.add(spId);
 
-        const childIds = collectFamilyChildren(personId);
+        const childIds = (childrenMap.get(personId) || []).filter(cid => !nextAncestors.has(cid));
         const hasChildren = childIds.length > 0;
         const genClass = `gen-${Math.min(depth, 3)}`;
 
         const personAgeTag = person.age != null ? `<span class="tree-tag">${person.age}y</span>` : "";
-        const spouseHtml = spouse
-          ? `<span class="tree-spouse">${escapeHtml(spouse.fullName)}${spouse.age != null ? ` (${spouse.age}y)` : ""}</span>`
+
+        const firstSpouseHtml = firstSpouse
+          ? `<div class="tree-spouse-row">
+               <span>&amp; ${escapeHtml(firstSpouse.fullName)}</span>
+               ${firstSpouse.age != null ? `<span class="tree-tag">${firstSpouse.age}y</span>` : ""}
+             </div>`
           : "";
 
         const childrenHtml = hasChildren
           ? `<ul class="tree-list">${childIds.map(cid => renderNode(cid, depth + 1, nextAncestors)).join("")}</ul>`
           : "";
 
+        // If remarried, place current spouse in its own box underneath the children
+        const remarryHtml = currentSpouse
+          ? `<div class="tree-remarry-wrap">
+               <div class="tree-node ${genClass} remarry">
+                 <div class="tree-row">
+                   <span class="tree-name">&amp; ${escapeHtml(currentSpouse.fullName)}</span>
+                   ${currentSpouse.age != null ? `<span class="tree-tag">${currentSpouse.age}y</span>` : ""}
+                 </div>
+               </div>
+             </div>`
+          : "";
+
         return `
           <li class="tree-item" data-depth="${depth}">
             <div class="tree-node ${genClass}">
-              ${hasChildren ? `<button type="button" class="tree-toggle" aria-label="Toggle branch">&minus;</button>` : ""}
-              <span class="tree-name">${escapeHtml(person.fullName)}</span>
-              ${personAgeTag}
-              ${spouseHtml}
+              <div class="tree-row">
+                ${hasChildren ? `<button type="button" class="tree-toggle" aria-label="Toggle branch">&minus;</button>` : ""}
+                <span class="tree-name">${escapeHtml(person.fullName)}</span>
+                ${personAgeTag}
+              </div>
+              ${firstSpouseHtml}
             </div>
             ${childrenHtml}
+            ${remarryHtml}
           </li>
         `;
       }
 
       const rootsHtml = rootIds.map(rid => renderNode(rid, 0, new Set())).join("");
-      treeMeta.textContent = `${renderedInTree.size} Linked`;
+      treeMeta.textContent = `${renderedCount.size} Linked`;
 
       treeContainer.innerHTML = `
         <div class="tree-scroll">
