@@ -392,9 +392,9 @@
       opacity: 0.92;
     }
 
-    .tree-node.remarry {
-      margin-top: 0.35rem;
-      border-style: dashed;
+    .tree-spouse-row.former {
+      text-decoration: line-through;
+      opacity: 0.65;
     }
 
     .tree-toggle {
@@ -426,8 +426,7 @@
       opacity: 0.88;
     }
 
-    .tree-item.collapsed > .tree-list,
-    .tree-item.collapsed > .tree-remarry-wrap {
+    .tree-item.collapsed > .tree-list {
       display: none;
     }
 
@@ -821,11 +820,17 @@
           ? node.spouses
           : (node.spouse ? [node.spouse] : []);
 
-        for (const sid of rawSpouses) {
-          if (byId.has(sid) && !spousesMap.get(node.id).includes(sid)) {
-            spousesMap.get(node.id).push(sid);
-          }
-        }
+        const lastRaw = rawSpouses.length > 0 ? rawSpouses[rawSpouses.length - 1] : null;
+        const lastIsBlank = rawSpouses.length > 0 && String(lastRaw ?? "").trim() === "";
+
+        const validSpouseIds = rawSpouses
+          .map(sid => String(sid ?? "").trim())
+          .filter(sid => sid && byId.has(sid));
+
+        spousesMap.set(node.id, {
+          ids: validSpouseIds,
+          lastIsBlank
+        });
 
         if (Array.isArray(node.parents)) {
           for (const pid of node.parents) {
@@ -836,7 +841,6 @@
         }
       }
 
-      // Start strictly at the primary root (do NOT add married-in spouses as extra top-level roots)
       const rootIds = byId.has("willard-kennon")
         ? ["willard-kennon"]
         : nodes
@@ -851,12 +855,23 @@
         if (!person || activeAncestors.has(personId)) return "";
 
         renderedCount.add(personId);
-        const spouses = spousesMap.get(personId) || [];
-        const firstSpouse = spouses.length > 0 ? byId.get(spouses[0]) : null;
-        const currentSpouse = spouses.length > 1 ? byId.get(spouses[spouses.length - 1]) : null;
+        const spouseInfo = spousesMap.get(personId) || { ids: [], lastIsBlank: false };
+        const spouseIds = spouseInfo.ids;
+        const lastIndex = spouseIds.length - 1;
 
-        if (firstSpouse) renderedCount.add(firstSpouse.id);
-        if (currentSpouse) renderedCount.add(currentSpouse.id);
+        const spousesHtml = spouseIds
+          .map((sid, idx) => {
+            const sp = byId.get(sid);
+            if (!sp) return "";
+            const isFormer = spouseInfo.lastIsBlank || idx < lastIndex;
+            return `
+              <div class="tree-spouse-row${isFormer ? " former" : ""}">
+                <span>&amp; ${escapeHtml(sp.fullName)}</span>
+                ${sp.age != null ? `<span class="tree-tag">${sp.age}y</span>` : ""}
+              </div>
+            `;
+          })
+          .join("");
 
         const nextAncestors = new Set(activeAncestors);
         nextAncestors.add(personId);
@@ -867,27 +882,8 @@
 
         const personAgeTag = person.age != null ? `<span class="tree-tag">${person.age}y</span>` : "";
 
-        const firstSpouseHtml = firstSpouse
-          ? `<div class="tree-spouse-row">
-               <span>&amp; ${escapeHtml(firstSpouse.fullName)}</span>
-               ${firstSpouse.age != null ? `<span class="tree-tag">${firstSpouse.age}y</span>` : ""}
-             </div>`
-          : "";
-
         const childrenHtml = hasChildren
           ? `<ul class="tree-list">${childIds.map(cid => renderNode(cid, depth + 1, nextAncestors)).join("")}</ul>`
-          : "";
-
-        // If remarried, place current spouse in its own box underneath the children
-        const remarryHtml = currentSpouse
-          ? `<div class="tree-remarry-wrap">
-               <div class="tree-node ${genClass} remarry">
-                 <div class="tree-row">
-                   <span class="tree-name">&amp; ${escapeHtml(currentSpouse.fullName)}</span>
-                   ${currentSpouse.age != null ? `<span class="tree-tag">${currentSpouse.age}y</span>` : ""}
-                 </div>
-               </div>
-             </div>`
           : "";
 
         return `
@@ -898,10 +894,9 @@
                 <span class="tree-name">${escapeHtml(person.fullName)}</span>
                 ${personAgeTag}
               </div>
-              ${firstSpouseHtml}
+              ${spousesHtml}
             </div>
             ${childrenHtml}
-            ${remarryHtml}
           </li>
         `;
       }
